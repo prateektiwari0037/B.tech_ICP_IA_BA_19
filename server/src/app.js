@@ -2,13 +2,19 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { createApiRouter } from './routes/index.js';
 
 /**
  * Create and configure the Express HTTP application.
- * Member 2's REST routes (`/api/v1/*`) can be mounted via `apiRouter` or directly
- * onto the returned app without modifying Socket.io initialization.
+ * Mounts Member 2's `/api/v1` REST API by default while allowing custom
+ * `apiRouter` or `apiOptions` injection for testing.
  */
-export function createApp({ apiRouter = null, clientUrl = env.clientUrl } = {}) {
+export function createApp({
+  apiRouter = null,
+  apiOptions = {},
+  mountApi = true,
+  clientUrl = env.clientUrl,
+} = {}) {
   const app = express();
 
   app.use(helmet());
@@ -32,7 +38,19 @@ export function createApp({ apiRouter = null, clientUrl = env.clientUrl } = {}) 
 
   if (apiRouter) {
     app.use('/api/v1', apiRouter);
+  } else if (mountApi) {
+    app.use('/api/v1', createApiRouter({ clientUrl, ...apiOptions }));
   }
+
+  app.use('/api/v1', (_req, res) => {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'API endpoint not found.',
+      },
+    });
+  });
 
   // Central Express error middleware (PS-02 Section 10 error shape).
   app.use((err, _req, res, _next) => {
@@ -43,12 +61,17 @@ export function createApp({ apiRouter = null, clientUrl = env.clientUrl } = {}) 
         ? 'An unexpected internal server error occurred.'
         : err?.message || 'Request failed.';
 
+    const errorBody = {
+      code,
+      message,
+    };
+    if (err?.details && statusCode < 500) {
+      errorBody.details = err.details;
+    }
+
     res.status(statusCode).json({
       success: false,
-      error: {
-        code,
-        message,
-      },
+      error: errorBody,
     });
   });
 

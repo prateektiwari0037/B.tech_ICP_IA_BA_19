@@ -10,9 +10,14 @@ export async function startServer() {
   assertRequiredEnv();
   await connectDatabase(env.mongoUri);
 
-  const app = createApp();
+  let realtime = null;
+  const app = createApp({
+    apiOptions: {
+      getOnlineCount: () => (realtime ? realtime.getOnlineCount() : 0),
+    },
+  });
   const httpServer = http.createServer(app);
-  const realtime = initSocketServer(httpServer);
+  realtime = initSocketServer(httpServer);
 
   await new Promise((resolve) => {
     httpServer.listen(env.port, resolve);
