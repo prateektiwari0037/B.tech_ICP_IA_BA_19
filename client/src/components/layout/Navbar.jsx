@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Bot,
   Crown,
+  GraduationCap,
   Home,
   LogOut,
   Menu,
@@ -42,6 +43,7 @@ export default function Navbar() {
     { to: '/', label: 'Home', icon: Home, end: true },
     { to: '/local', label: '2 Players', icon: Users },
     { to: '/ai', label: 'Play AI', icon: Bot },
+    { to: '/learn', label: 'Learn', icon: GraduationCap },
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
     ...(isAuthenticated && user?.username
       ? [{ to: `/u/${user.username}`, label: 'Profile', icon: User }]

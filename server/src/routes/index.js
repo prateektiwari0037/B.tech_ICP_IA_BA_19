@@ -2,6 +2,7 @@ import express from 'express';
 import { createAdminRouter } from './admin.routes.js';
 import { createAuthRouter } from './auth.routes.js';
 import { createChallengesRouter } from './challenges.routes.js';
+import { createCoachRouter } from './coach.routes.js';
 import { createGamesRouter } from './games.routes.js';
 import { createReportsRouter } from './reports.routes.js';
 import { createLeaderboardRouter, createUsersRouter } from './users.routes.js';
@@ -15,6 +16,7 @@ export function createApiRouter(options = {}) {
   router.use('/auth', createAuthRouter(options));
   router.use('/games', createGamesRouter(options));
   router.use('/challenges', createChallengesRouter(options));
+  router.use('/coach', createCoachRouter(options));
   router.use('/users', createUsersRouter(options));
   router.use('/leaderboard', createLeaderboardRouter(options));
   router.use('/reports', createReportsRouter(options));

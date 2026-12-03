@@ -72,6 +72,14 @@ export function createSocketAuthMiddleware({
     try {
       const token = extractSocketToken(socket);
       if (!token) {
+        if (socket?.handshake?.auth?.mode === 'spectate') {
+          socket.data.userId = null;
+          socket.data.username = 'Spectator';
+          socket.data.role = 'SPECTATOR';
+          socket.data.isGuestSpectator = true;
+          socket.data.isBanned = false;
+          return next();
+        }
         return next(
           createAuthError('UNAUTHORIZED', 'UNAUTHORIZED', 'Authentication token is required.')
         );

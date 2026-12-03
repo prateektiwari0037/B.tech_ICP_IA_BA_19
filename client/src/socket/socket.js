@@ -45,7 +45,16 @@ export function getSocket() {
       reconnectionDelayMax: 5000,
       auth: (cb) => {
         const token = getAuthToken();
-        cb(token ? { token } : {});
+        if (token) {
+          cb({ token });
+        } else if (
+          typeof window !== 'undefined' &&
+          window.location.pathname.startsWith('/watch/')
+        ) {
+          cb({ mode: 'spectate' });
+        } else {
+          cb({});
+        }
       },
     });
 

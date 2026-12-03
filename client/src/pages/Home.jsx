@@ -6,6 +6,7 @@ import {
   Check,
   Eye,
   Flame,
+  GraduationCap,
   Heart,
   History,
   Sparkles,
@@ -45,7 +46,38 @@ const HERO_POSITION = [
 
 const MATCH_INTRO_DURATION_MS = 1450;
 
-function MatchIntroModal({ isAuthenticated, onCancel }) {
+const INTRO_COPY = {
+  quick: {
+    authTitle: 'Finding a worthy rival…',
+    guestTitle: 'Your next game is waiting…',
+    authBody: 'May your moves be clever and your match a good one.',
+    guestBody: 'Sign in after the board is set to join the rated arena.',
+  },
+  online: {
+    authTitle: 'Finding an online rival…',
+    guestTitle: 'Preparing online arena…',
+    authBody: 'May your moves be clever and your match a good one.',
+    guestBody: 'Sign in after the board is set to play rated online matches.',
+  },
+  ai: {
+    authTitle: 'Setting up Stockfish AI…',
+    guestTitle: 'Setting up Stockfish AI…',
+    authBody: 'Sharpening calculations for your match against Stockfish.',
+    guestBody: 'Sign in after the board is set to play Stockfish AI.',
+  },
+  local: {
+    authTitle: 'Preparing local friend board…',
+    guestTitle: 'Preparing local friend board…',
+    authBody: 'Pass & play with a friend on one device — no AI interference.',
+    guestBody: 'Pass & play with a friend on one device — no AI interference.',
+  },
+};
+
+function MatchIntroModal({ isAuthenticated, mode = 'quick', onCancel }) {
+  const copy = INTRO_COPY[mode] || INTRO_COPY.quick;
+  const heading = isAuthenticated ? copy.authTitle : copy.guestTitle;
+  const subtext = isAuthenticated ? copy.authBody : copy.guestBody;
+
   return (
     <Modal
       isOpen
@@ -92,13 +124,9 @@ function MatchIntroModal({ isAuthenticated, onCancel }) {
           <Sparkles className="match-intro-sparkle" aria-hidden="true" />
         </div>
 
-        <h3 className="mt-5 text-lg font-bold text-[var(--text-primary)]">
-          {isAuthenticated ? 'Finding a worthy rival…' : 'Your next game is waiting…'}
-        </h3>
+        <h3 className="mt-5 text-lg font-bold text-[var(--text-primary)]">{heading}</h3>
         <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[var(--text-secondary)]">
-          {isAuthenticated
-            ? 'May your moves be clever and your match a good one.'
-            : 'Sign in after the board is set to join the rated arena.'}
+          {subtext}
         </p>
 
         <div className="match-intro-progress mt-5 overflow-hidden rounded-full bg-[var(--surface-elevated)]">
@@ -135,7 +163,7 @@ export default function Home() {
 
   const [recentGames, setRecentGames] = useState([]);
   const [recentLoading, setRecentLoading] = useState(false);
-  const [matchIntroOpen, setMatchIntroOpen] = useState(false);
+  const [matchIntroMode, setMatchIntroMode] = useState(null);
   const matchIntroTimer = useRef(null);
 
   const fetchLiveGames = useCallback(async () => {
@@ -154,6 +182,10 @@ export default function Home() {
 
   useEffect(() => {
     fetchLiveGames();
+    const timer = setInterval(() => {
+      fetchLiveGames();
+    }, 15000);
+    return () => clearInterval(timer);
   }, [fetchLiveGames]);
 
   useEffect(() => {
@@ -223,6 +255,25 @@ export default function Home() {
     navigate('/login');
   };
 
+  const launchWithIntro = (mode, action) => {
+    if (matchIntroTimer.current !== null) {
+      window.clearTimeout(matchIntroTimer.current);
+      matchIntroTimer.current = null;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      action();
+      return;
+    }
+
+    setMatchIntroMode(mode);
+    matchIntroTimer.current = window.setTimeout(() => {
+      matchIntroTimer.current = null;
+      setMatchIntroMode(null);
+      action();
+    }, MATCH_INTRO_DURATION_MS);
+  };
+
   const handleJoinQueue = (timeControl, rated) => {
     if (!isAuthenticated) {
       handleRequireAuth();
@@ -238,17 +289,19 @@ export default function Home() {
   };
 
   const handleQuickMatch = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      handleJoinQueue('3+2', true);
-      return;
-    }
+    launchWithIntro('quick', () => handleJoinQueue('3+2', true));
+  };
 
-    setMatchIntroOpen(true);
-    matchIntroTimer.current = window.setTimeout(() => {
-      matchIntroTimer.current = null;
-      setMatchIntroOpen(false);
-      handleJoinQueue('3+2', true);
-    }, MATCH_INTRO_DURATION_MS);
+  const handlePlayOnline = () => {
+    launchWithIntro('online', () => handleJoinQueue('3+2', true));
+  };
+
+  const handlePlayAi = () => {
+    launchWithIntro('ai', () => navigate('/ai'));
+  };
+
+  const handlePlayLocal = () => {
+    launchWithIntro('local', () => navigate('/local'));
   };
 
   const handleCancelMatchIntro = () => {
@@ -256,7 +309,7 @@ export default function Home() {
       window.clearTimeout(matchIntroTimer.current);
       matchIntroTimer.current = null;
     }
-    setMatchIntroOpen(false);
+    setMatchIntroMode(null);
   };
 
   useEffect(
@@ -326,29 +379,43 @@ export default function Home() {
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
+                {!isAuthenticated ? (
+                  <button
+                    type="button"
+                    onClick={handleQuickMatch}
+                    className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
+                  >
+                    <Swords className="h-4 w-4" />
+                    Play a quick match
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handlePlayOnline}
+                    className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
+                  >
+                    <Swords className="h-4 w-4" />
+                    Play Online
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={handleQuickMatch}
-                  className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
-                >
-                  <Swords className="h-4 w-4" />
-                  Play a quick match
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <Link
-                  to="/ai"
+                  onClick={handlePlayAi}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/75 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#F5A524]/45 hover:bg-[var(--surface-elevated)]"
                 >
                   <Bot className="h-4 w-4 text-[#F5A524]" />
                   Play vs AI
-                </Link>
-                <Link
-                  to="/local"
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePlayLocal}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/75 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#769656]/60 hover:bg-[var(--surface-elevated)]"
                 >
                   <Users className="h-4 w-4 text-[#769656]" />
-                  2 Players (No AI)
-                </Link>
+                  Play with Local Friend
+                </button>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[var(--text-secondary)]">
@@ -515,7 +582,7 @@ export default function Home() {
             <div className="space-y-5 lg:col-span-2">
               <div id="matchmaking" className="landing-enter landing-delay-1 landing-card">
                 <MatchmakingPanel
-                  onJoinQueue={handleJoinQueue}
+                  onJoinQueue={(tc, rated) => launchWithIntro('online', () => handleJoinQueue(tc, rated))}
                   onCancelQueue={handleCancelQueue}
                 />
               </div>
@@ -546,13 +613,14 @@ export default function Home() {
                   </div>
                 </div>
 
-                <Link
-                  to="/local"
+                <button
+                  type="button"
+                  onClick={handlePlayLocal}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#769656]/60 hover:bg-[var(--surface-elevated)]"
                 >
-                  Play 2 Players Locally
+                  Play with Local Friend
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </button>
               </div>
 
               <div className="landing-enter landing-delay-1 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
@@ -570,11 +638,36 @@ export default function Home() {
                   </div>
                 </div>
 
-                <Link
-                  to="/ai"
+                <button
+                  type="button"
+                  onClick={handlePlayAi}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#F5A524] py-2.5 text-sm font-semibold text-[#161512] transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b]"
                 >
                   Choose your opponent
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="landing-enter landing-delay-1 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                      Learn with AI Coach
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      Guided interactive lessons and live chess Q&amp;A for beginners and improvers.
+                    </p>
+                  </div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5A524]/15 text-[#F5A524]">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                </div>
+
+                <Link
+                  to="/learn"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[#F5A524]/40 bg-[#F5A524]/10 py-2.5 text-sm font-semibold text-[#F5A524] transition-all hover:-translate-y-0.5 hover:bg-[#F5A524]/20"
+                >
+                  Open AI Chess Academy
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -662,9 +755,10 @@ export default function Home() {
           </div>
         </section>
       </div>
-      {matchIntroOpen ? (
+      {matchIntroMode ? (
         <MatchIntroModal
           isAuthenticated={isAuthenticated}
+          mode={matchIntroMode}
           onCancel={handleCancelMatchIntro}
         />
       ) : null}

@@ -77,20 +77,48 @@ describe('Page rendering smoke tests', () => {
     );
 
     expect(screen.getByText('Welcome back, grandmaster')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Play a quick match/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Play a quick match/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play Online/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play vs AI/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Play with Local Friend/i }).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByRole('img', { name: 'Decorative chessboard showing a tense opening position' })
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Find your next challenge' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Play a quick match/i }));
-    expect(screen.getByRole('dialog', { name: 'A great game starts here' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog', { name: 'A great game starts here' })).not.toBeInTheDocument();
+
+    for (const btn of [
+      screen.getByRole('button', { name: /Play Online/i }),
+      screen.getByRole('button', { name: /Play vs AI/i }),
+      screen.getAllByRole('button', { name: /Play with Local Friend/i })[0],
+    ]) {
+      fireEvent.click(btn);
+      expect(screen.getByRole('dialog', { name: 'A great game starts here' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByRole('dialog', { name: 'A great game starts here' })).not.toBeInTheDocument();
+    }
     expect(screen.getByText('1450')).toBeInTheDocument();
     expect(screen.getAllByText('1520').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('1610')).toBeInTheDocument();
     expect(await screen.findByText('hikaru')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Watch/i })).toHaveAttribute('href', '/watch/g-live-1');
+  });
+
+  it('shows Play a quick match only before login and animates on click', async () => {
+    useAuthStore.setState({ user: null, isAuthenticated: false, isInitialized: true });
+    gameApi.getLiveGames.mockResolvedValue([]);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Home />
+      </MemoryRouter>
+    );
+
+    const quickBtn = screen.getByRole('button', { name: /Play a quick match/i });
+    expect(quickBtn).toBeInTheDocument();
+    fireEvent.click(quickBtn);
+    expect(screen.getByRole('dialog', { name: 'A great game starts here' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'A great game starts here' })).not.toBeInTheDocument();
   });
 
   it('renders PlayAI setup with 8 difficulty levels', () => {

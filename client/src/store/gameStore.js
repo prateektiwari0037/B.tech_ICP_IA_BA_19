@@ -31,6 +31,26 @@ function normalizeMoves(moves) {
   }));
 }
 
+function normalizeResultObj(rawResult, extra = {}) {
+  if (!rawResult && !extra.endReason && !extra.reason) return null;
+  if (rawResult && typeof rawResult === 'object') {
+    return rawResult;
+  }
+  const str = String(rawResult || '');
+  let winner = extra.winner || null;
+  if (!winner) {
+    if (str === '1-0') winner = 'white';
+    else if (str === '0-1') winner = 'black';
+    else if (str === '½-½' || str === '1/2-1/2') winner = 'draw';
+  }
+  return {
+    winner,
+    reason: extra.reason || extra.endReason || 'Game completed',
+    score: extra.score || str || (winner === 'draw' ? '½-½' : null),
+    ratingChanges: extra.ratingChanges || null,
+  };
+}
+
 const initialState = {
   gameId: null,
   fen: INITIAL_FEN,
@@ -55,6 +75,7 @@ const initialState = {
   rematchOfferFrom: null,
   opponentStatus: 'online', // 'online' | 'disconnected' | 'reconnecting'
   chatMessages: [],
+  chatDisabled: false,
   spectatorCount: 0,
   optimisticPending: false,
   lastConfirmedSnapshot: null,
@@ -106,11 +127,19 @@ export const useGameStore = create((set, get) => ({
         running: status === 'active' && moves.length > 0 ? clocks.running : false,
       },
       status,
-      result: game.result || payload.result || null,
+      result: normalizeResultObj(game.result || payload.result, {
+        winner: game.winner || payload.winner,
+        reason: game.endReason || payload.endReason || game.reason || payload.reason,
+        ratingChanges:
+          game.ratingChanges ||
+          payload.ratingChanges ||
+          (game.ratingDelta ? { white: game.ratingDelta.w, black: game.ratingDelta.b } : null),
+      }),
       drawOfferFrom: game.drawOfferFrom || null,
       chatMessages: Array.isArray(game.chatMessages || payload.chatMessages)
         ? game.chatMessages || payload.chatMessages
         : get().chatMessages,
+      chatDisabled: Boolean(game.chatDisabled ?? payload.chatDisabled ?? get().chatDisabled),
       spectatorCount: game.spectatorCount ?? payload.spectatorCount ?? get().spectatorCount,
     };
 
@@ -215,9 +244,11 @@ export const useGameStore = create((set, get) => ({
   setGameOver: (payload) => {
     if (!payload) return;
     const current = get();
+    const reasonRaw = String(payload.endReason || payload.reason || '').toLowerCase();
+    const isAborted = reasonRaw === 'abort' || reasonRaw === 'aborted' || payload.status === 'ABORTED';
     set({
-      status: payload.reason === 'aborted' ? 'aborted' : 'finished',
-      result: payload.result || payload,
+      status: isAborted ? 'aborted' : 'finished',
+      result: normalizeResultObj(payload.result, payload),
       clocks: payload.clocks
         ? { ...normalizeClockSnapshot(payload.clocks), running: false }
         : { ...current.clocks, running: false },
@@ -226,6 +257,7 @@ export const useGameStore = create((set, get) => ({
     });
   },
 
+  setChatDisabled: (disabled) => set({ chatDisabled: Boolean(disabled) }),
   setDrawOfferFrom: (color) => set({ drawOfferFrom: color }),
   setRematchOfferFrom: (userId) => set({ rematchOfferFrom: userId }),
   setOpponentStatus: (status) => set({ opponentStatus: status }),

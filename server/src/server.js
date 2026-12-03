@@ -14,6 +14,9 @@ export async function startServer() {
   const app = createApp({
     apiOptions: {
       getOnlineCount: () => (realtime ? realtime.getOnlineCount() : 0),
+      getViewerCount: (gameId) =>
+        realtime ? realtime.roomManager.getViewerCount(gameId) : 0,
+      getIo: () => (realtime ? realtime.io : null),
     },
   });
   const httpServer = http.createServer(app);

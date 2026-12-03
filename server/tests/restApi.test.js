@@ -30,6 +30,7 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
         ChallengeModel: models.Challenge,
         ReportModel: models.Report,
         AnalysisModel: models.Analysis,
+        AuditLogModel: models.AuditLog,
         getOnlineCount: () => 5,
       },
     });
@@ -135,7 +136,7 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
     ).json();
     const token2 = reg2.data.token;
 
-    // Create AI game as white, play human move + AI move, then finish
+    // Create AI game as white with 'untimed' + rated: false (exact PlayAI.jsx payload), play human move ('by: player') + AI move ('by: ai'), then finish
     const aiCreate = await (
       await fetch(`${baseUrl}/games/ai`, {
         method: 'POST',
@@ -143,10 +144,16 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token1}`,
         },
-        body: JSON.stringify({ difficulty: 4, color: 'white', timeControl: '10+0' }),
+        body: JSON.stringify({
+          difficulty: 4,
+          color: 'white',
+          timeControl: 'untimed',
+          rated: false,
+        }),
       })
     ).json();
     expect(aiCreate.success).toBe(true);
+    expect(aiCreate.data.playerColor).toBe('white');
     const aiGameId = aiCreate.data.gameId;
 
     const humanMove = await (
@@ -156,7 +163,7 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token1}`,
         },
-        body: JSON.stringify({ uci: 'e2e4', moveNo: 1 }),
+        body: JSON.stringify({ uci: 'e2e4', san: 'e4', moveNo: 1, by: 'player' }),
       })
     ).json();
     expect(humanMove.data.move.san).toBe('e4');
@@ -168,7 +175,7 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token1}`,
         },
-        body: JSON.stringify({ uci: 'e7e5', moveNo: 2, isAiMove: true }),
+        body: JSON.stringify({ uci: 'e7e5', san: 'e5', moveNo: 2, by: 'ai' }),
       })
     ).json();
     expect(aiMove.data.move.san).toBe('e5');
@@ -180,10 +187,11 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token1}`,
         },
-        body: JSON.stringify({ winner: 'black', reason: 'RESIGN' }),
+        body: JSON.stringify({ winner: 'black', reason: 'Resignation' }),
       })
     ).json();
     expect(aiFinish.data.result).toBe('0-1');
+    expect(aiFinish.data.endReason).toBe('RESIGN');
 
     // PGN export
     const pgnRes = await fetch(`${baseUrl}/games/${aiGameId}/pgn`);

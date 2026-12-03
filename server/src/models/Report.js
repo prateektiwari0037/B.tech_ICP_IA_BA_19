@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 /**
- * Shared Report schema matching PS-02 Section 11 (Member 2 contract).
+ * Shared Report schema matching PS-02 Section 11 + P1 moderation statuses.
  */
 const reportSchema = new mongoose.Schema(
   {
@@ -11,7 +11,7 @@ const reportSchema = new mongoose.Schema(
     reason: { type: String, required: true, trim: true, maxlength: 1000 },
     status: {
       type: String,
-      enum: ['pending', 'reviewed', 'dismissed', 'actioned'],
+      enum: ['pending', 'reviewed', 'resolved', 'dismissed', 'actioned'],
       default: 'pending',
       index: true,
     },

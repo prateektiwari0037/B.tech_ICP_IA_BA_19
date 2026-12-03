@@ -10,6 +10,7 @@ import { env } from '../config/env.js';
  */
 export function isClockRunningForCurrentTurn(game) {
   if (!game || game.status !== 'ACTIVE') return false;
+  if (!game.timeControl || Number(game.timeControl.baseMs) <= 0) return false;
   return Boolean(game.clocks?.lastMoveAt);
 }
 

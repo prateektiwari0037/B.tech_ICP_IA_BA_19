@@ -45,6 +45,7 @@ export default function Game() {
   const drawOfferFrom = useGameStore((s) => s.drawOfferFrom);
   const opponentStatus = useGameStore((s) => s.opponentStatus);
   const chatMessages = useGameStore((s) => s.chatMessages);
+  const chatDisabled = useGameStore((s) => s.chatDisabled);
   const error = useGameStore((s) => s.error);
 
   const setLoading = useGameStore((s) => s.setLoading);
@@ -57,6 +58,7 @@ export default function Game() {
   const setDrawOfferFrom = useGameStore((s) => s.setDrawOfferFrom);
   const setRematchOfferFrom = useGameStore((s) => s.setRematchOfferFrom);
   const setOpponentStatus = useGameStore((s) => s.setOpponentStatus);
+  const setChatDisabled = useGameStore((s) => s.setChatDisabled);
   const addChatMessage = useGameStore((s) => s.addChatMessage);
   const resetGame = useGameStore((s) => s.resetGame);
 
@@ -64,6 +66,7 @@ export default function Game() {
   const [showResultModal, setShowResultModal] = useState(false);
   const [rematchPending, setRematchPending] = useState(false);
   const [chatError, setChatError] = useState('');
+  const [chatMuted, setChatMuted] = useState(false);
   const wasDisconnectedRef = useRef(false);
 
   // Determine user's color in this game
@@ -180,6 +183,14 @@ export default function Game() {
       [SOCKET_EVENTS.CHAT_MESSAGE]: (payload) => {
         addChatMessage(payload);
       },
+      [SOCKET_EVENTS.CHAT_STATUS]: (payload) => {
+        if (payload?.disabled !== undefined) {
+          setChatDisabled(Boolean(payload.disabled));
+        }
+        if (payload?.muted !== undefined) {
+          setChatMuted(Boolean(payload.muted));
+        }
+      },
     }),
     [
       applyServerState,
@@ -189,6 +200,7 @@ export default function Game() {
       setOpponentStatus,
       setDrawOfferFrom,
       setRematchOfferFrom,
+      setChatDisabled,
       addChatMessage,
       addToast,
       soundEnabled,
@@ -440,8 +452,27 @@ export default function Game() {
           <GameChat
             messages={chatMessages}
             currentUser={user}
-            disabled={!playerColor}
-            disabledReason="Spectators cannot chat in player chat."
+            isPlayer={Boolean(playerColor)}
+            disabled={!playerColor || chatDisabled}
+            disabledReason={
+              !playerColor
+                ? 'Spectators cannot chat in player chat.'
+                : 'Chat is disabled for this game.'
+            }
+            muted={chatMuted}
+            onToggleMute={() => {
+              const nextMuted = !chatMuted;
+              setChatMuted(nextMuted);
+              if (socket?.connected) {
+                socket.emit(SOCKET_EVENTS.CHAT_MUTE, { gameId, muted: nextMuted });
+              }
+            }}
+            onToggleDisabled={() => {
+              const nextDisabled = !chatDisabled;
+              if (socket?.connected) {
+                socket.emit(SOCKET_EVENTS.CHAT_TOGGLE, { gameId, disabled: nextDisabled });
+              }
+            }}
             error={chatError}
             onSendMessage={handleSendChat}
           />

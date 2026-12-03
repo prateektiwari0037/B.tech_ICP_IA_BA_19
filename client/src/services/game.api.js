@@ -36,8 +36,14 @@ export const gameApi = {
   createChallenge(payload) {
     return api.post('/challenges', payload);
   },
+  getChallenge(code) {
+    return api.get(`/challenges/${encodeURIComponent(code)}`);
+  },
   acceptChallenge(code) {
     return api.post(`/challenges/${encodeURIComponent(code)}/accept`);
+  },
+  cancelChallenge(code) {
+    return api.post(`/challenges/${encodeURIComponent(code)}/cancel`);
   },
   submitReport(payload) {
     return api.post('/reports', payload);

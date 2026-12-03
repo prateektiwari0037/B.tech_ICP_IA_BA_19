@@ -84,6 +84,9 @@ export default function LiveGames({ games, loading, error, onRefresh }) {
                     {game.moveCount !== undefined ? (
                       <span>&bull; {game.moveCount} plies</span>
                     ) : null}
+                    <span className="inline-flex items-center gap-1">
+                      &bull; <Eye className="h-3 w-3" /> {game.spectatorCount ?? 0}
+                    </span>
                   </div>
                 </div>
 

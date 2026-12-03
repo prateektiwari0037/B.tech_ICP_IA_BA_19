@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { BarChart3, Eye } from 'lucide-react';
+import { BarChart3, Check, Copy, Eye } from 'lucide-react';
 import BoardControls from '../components/board/BoardControls';
 import ChessBoard from '../components/board/ChessBoard';
 import ChessClock from '../components/clock/ChessClock';
@@ -45,6 +45,17 @@ export default function Watch() {
   const resetGame = useGameStore((s) => s.resetGame);
 
   const [orientation, setOrientation] = useState('white');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyWatchLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
 
   const fetchGame = useCallback(async () => {
     setLoading(gameId);
@@ -186,8 +197,18 @@ export default function Watch() {
               <span className="capitalize font-medium text-[var(--text-primary)]">Status: {status}</span>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5">
-              <span className="text-[11px] text-[var(--text-muted)]">Read-only spectator view</span>
+            <div className="flex flex-wrap items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-[var(--text-muted)]">Read-only spectator view</span>
+                <button
+                  type="button"
+                  onClick={handleCopyWatchLink}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  {copiedLink ? <Check className="h-3 w-3 text-[#46a758]" /> : <Copy className="h-3 w-3" />}
+                  {copiedLink ? 'Copied' : 'Share'}
+                </button>
+              </div>
               <BoardControls onFlip={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))} />
             </div>
           </div>

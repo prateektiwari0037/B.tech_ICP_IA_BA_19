@@ -14,6 +14,8 @@ export const SOCKET_EVENTS = {
   GAME_SPECTATE: 'game:spectate',
   GAME_SPECTATE_LEAVE: 'game:spectate-leave',
   CHAT_MESSAGE: 'chat:message',
+  CHAT_TOGGLE: 'chat:toggle',
+  CHAT_MUTE: 'chat:mute',
 
   // Incoming
   GAME_STATE: 'game:state',
@@ -21,6 +23,8 @@ export const SOCKET_EVENTS = {
   GAME_ERROR: 'game:error',
   GAME_OVER: 'game:over',
   MATCH_FOUND: 'match:found',
+  CHALLENGE_ACCEPTED: 'challenge:accepted',
+  CHAT_STATUS: 'chat:status',
   OPPONENT_STATUS: 'opponent:status',
   DRAW_OFFERED: 'game:draw-offered',
   DRAW_DECLINED: 'game:draw-declined',

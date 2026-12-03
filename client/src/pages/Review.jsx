@@ -102,10 +102,10 @@ export default function Review() {
         try {
           const played = m.uci
             ? chess.move({
-                from: m.uci.slice(0, 2),
-                to: m.uci.slice(2, 4),
-                promotion: m.uci[4],
-              })
+              from: m.uci.slice(0, 2),
+              to: m.uci.slice(2, 4),
+              promotion: m.uci[4],
+            })
             : chess.move(m.san || m);
           if (played) {
             moveInfo = {
@@ -175,17 +175,35 @@ export default function Review() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [clampedPly, maxPly, setCurrentPly]);
 
-  // Show engine's best move arrow for previous position if current move was inaccurate
+  // Show both the played move arrow (amber/red) and recommended engine best move arrow (green)
   const arrows = useMemo(() => {
-    const uci = currentSnapshot?.bestMoveUci;
-    if (!uci || uci.length < 4 || clampedPly === 0) return [];
-    return [
-      {
-        startSquare: uci.slice(0, 2),
-        endSquare: uci.slice(2, 4),
-        color: 'rgba(70, 167, 88, 0.8)',
-      },
-    ];
+    if (clampedPly === 0 || !currentSnapshot) return [];
+    const list = [];
+    if (currentSnapshot.from && currentSnapshot.to) {
+      const cls = currentSnapshot.classification;
+      const playedColor =
+        cls === 'blunder' || cls === 'mistake'
+          ? 'rgba(229, 72, 77, 0.78)'
+          : 'rgba(245, 165, 36, 0.75)';
+      list.push({
+        startSquare: currentSnapshot.from,
+        endSquare: currentSnapshot.to,
+        color: playedColor,
+      });
+    }
+    const uci = currentSnapshot.bestMoveUci;
+    if (uci && uci.length >= 4) {
+      const bestFrom = uci.slice(0, 2);
+      const bestTo = uci.slice(2, 4);
+      if (bestFrom !== currentSnapshot.from || bestTo !== currentSnapshot.to) {
+        list.push({
+          startSquare: bestFrom,
+          endSquare: bestTo,
+          color: 'rgba(70, 167, 88, 0.88)',
+        });
+      }
+    }
+    return list;
   }, [currentSnapshot, clampedPly]);
 
   if (gameLoading) {
@@ -328,12 +346,20 @@ export default function Review() {
             <ErrorState
               title="Analysis failed"
               message={analysisError || 'Unable to compute engine evaluation.'}
-              onRetry={() => loadAnalysis(gameId, game)}
+              onRetry={() => loadAnalysis(gameId, game, { forceRetry: true })}
             />
           ) : null}
 
           {analysisStatus === 'complete' ? (
             <>
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3.5 py-2 text-[11px] text-[var(--text-secondary)]">
+                <span>
+                  Engine: <strong className="text-[var(--text-primary)]">{analysis?.engineVersion || 'Stockfish WASM'}</strong>
+                </span>
+                <span className="font-mono-tabular">
+                  Depth {analysis?.depth || 10} &bull; {analysis?.localOnly ? 'Browser Worker' : 'Cached'}
+                </span>
+              </div>
               <AccuracyCard
                 whiteAccuracy={analysis?.accuracy?.white ?? analysis?.whiteAccuracy}
                 blackAccuracy={analysis?.accuracy?.black ?? analysis?.blackAccuracy}
@@ -370,9 +396,20 @@ export default function Review() {
             explanation={coachExplanations[clampedPly] || null}
             loading={coachLoadingPly === clampedPly}
             error={coachError}
+            disabled={analysisStatus !== 'complete'}
+            disabledReason={
+              analysisStatus === 'error'
+                ? 'Analysis must complete before AI Coach can explain moves.'
+                : 'Waiting for Stockfish analysis to finish...'
+            }
             onExplain={() => {
               if (clampedPly > 0) {
-                requestCoachExplanation(gameId, clampedPly).catch(() => {});
+                requestCoachExplanation(gameId, clampedPly).catch(() => { });
+              }
+            }}
+            onRetry={() => {
+              if (clampedPly > 0) {
+                requestCoachExplanation(gameId, clampedPly, { retry: true }).catch(() => { });
               }
             }}
           />

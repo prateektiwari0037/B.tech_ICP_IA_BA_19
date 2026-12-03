@@ -3,9 +3,11 @@ import ToastContainer from './components/common/Toast';
 import AppLayout from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
 import Admin from './pages/Admin';
+import Challenge from './pages/Challenge';
 import Game from './pages/Game';
 import Home from './pages/Home';
 import Leaderboard from './pages/Leaderboard';
+import Learn from './pages/Learn';
 import LocalGame from './pages/LocalGame';
 import Login from './pages/Login';
 import PlayAI from './pages/PlayAI';
@@ -61,6 +63,8 @@ export default function App() {
             }
           />
           <Route path="/local" element={<LocalGame />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/challenge/:code" element={<Challenge />} />
           <Route path="/review/:gameId" element={<Review />} />
           <Route path="/watch/:id" element={<Watch />} />
           <Route path="/u/:username" element={<Profile />} />

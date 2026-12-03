@@ -75,6 +75,12 @@ function matchesFilter(doc, filter = {}) {
         const rhs = cond.$gte instanceof Date ? cond.$gte.getTime() : Number(cond.$gte);
         if (!(lhs >= rhs)) return false;
       }
+      if ('$gt' in cond) {
+        if (val === null || val === undefined) return false;
+        const lhs = val instanceof Date ? val.getTime() : Number(val);
+        const rhs = cond.$gt instanceof Date ? cond.$gt.getTime() : Number(cond.$gt);
+        if (!(lhs > rhs)) return false;
+      }
       if ('$regex' in cond) {
         const re = new RegExp(cond.$regex, cond.$options || '');
         if (!re.test(String(val || ''))) return false;
@@ -270,6 +276,17 @@ class InMemoryCollection {
     }
     return Promise.resolve({ matchedCount: 0, modifiedCount: 0 });
   }
+
+  deleteMany(filter = {}) {
+    let deletedCount = 0;
+    for (const [id, doc] of Array.from(this.docs.entries())) {
+      if (matchesFilter(doc, filter)) {
+        this.docs.delete(id);
+        deletedCount += 1;
+      }
+    }
+    return Promise.resolve({ deletedCount });
+  }
 }
 
 export function createInMemoryModels() {
@@ -338,13 +355,22 @@ export function createInMemoryModels() {
   }));
 
   const Analysis = new InMemoryCollection((a) => ({
+    status: 'PENDING',
+    progress: 0,
     depth: 12,
     evals: [],
+    moves: [],
     classifications: [],
     accuracy: { w: 0, b: 0 },
+    coachExplanations: [],
     createdAt: new Date(),
     ...a,
   }));
 
-  return { User, Game, Chat, RatingHistory, Challenge, Report, Analysis };
+  const AuditLog = new InMemoryCollection((l) => ({
+    createdAt: new Date(),
+    ...l,
+  }));
+
+  return { User, Game, Chat, RatingHistory, Challenge, Report, Analysis, AuditLog };
 }

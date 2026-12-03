@@ -87,6 +87,7 @@ export function registerGameHandlers({
       const snapshot = await snapshotService.fetchFullGameSnapshot(gameId, {
         viewerCount: roomManager.getViewerCount(gameId),
         isSpectator: false,
+        viewerUserId: userId,
         ...modelOpts,
       });
 

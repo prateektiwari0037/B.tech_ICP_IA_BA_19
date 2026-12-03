@@ -38,6 +38,7 @@ export function buildGameStateSnapshot(
     now = new Date(),
     viewerCount = 0,
     isSpectator = false,
+    viewerUserId = null,
   } = {}
 ) {
   const category = game.timeControl?.category || 'blitz';
@@ -98,6 +99,12 @@ export function buildGameStateSnapshot(
   const clockRunning =
     game.status === 'ACTIVE' && Boolean(game.clocks?.lastMoveAt);
 
+  const chatMuted =
+    !isSpectator &&
+    viewerUserId &&
+    Array.isArray(chatDoc?.mutedByUserIds) &&
+    chatDoc.mutedByUserIds.some((id) => String(id) === String(viewerUserId));
+
   return {
     gameId: String(game._id),
     status: game.status,
@@ -124,6 +131,7 @@ export function buildGameStateSnapshot(
     drawOffer,
     chat: chatMessages,
     chatDisabled: Boolean(chatDoc?.disabled),
+    chatMuted: Boolean(chatMuted),
     moveNo: moves.length,
     nextMoveNo: moves.length + 1,
     viewerCount,
@@ -158,6 +166,8 @@ export function buildGameStateSnapshot(
       endReason: game.endReason ?? null,
       drawOfferFrom,
       chatMessages,
+      chatDisabled: Boolean(chatDoc?.disabled),
+      chatMuted: Boolean(chatMuted),
       spectatorCount: viewerCount,
     },
   };
@@ -172,6 +182,7 @@ export async function fetchFullGameSnapshot(
   {
     viewerCount = 0,
     isSpectator = false,
+    viewerUserId = null,
     now = new Date(),
     GameModel = Game,
     UserModel = User,
@@ -201,5 +212,6 @@ export async function fetchFullGameSnapshot(
     now,
     viewerCount,
     isSpectator,
+    viewerUserId,
   });
 }
