@@ -30,16 +30,29 @@ function clone(val) {
 
 function matchesFilter(doc, filter = {}) {
   for (const [key, cond] of Object.entries(filter)) {
+    if (key === '$or' && Array.isArray(cond)) {
+      if (!cond.some((sub) => matchesFilter(doc, sub))) return false;
+      continue;
+    }
+
     const val = getByPath(doc, key);
-    if (cond !== null && typeof cond === 'object' && !(cond instanceof Date) && !Array.isArray(cond) && !mongoose.isValidObjectId(cond)) {
+    if (
+      cond !== null &&
+      typeof cond === 'object' &&
+      !(cond instanceof Date) &&
+      !Array.isArray(cond) &&
+      !mongoose.isValidObjectId(cond)
+    ) {
       if ('$exists' in cond) {
         const exists = val !== undefined;
         if (Boolean(cond.$exists) !== exists) return false;
       }
       if ('$in' in cond) {
         const strVal = val !== undefined && val !== null ? String(val) : val;
-        const matched = cond.$in.some((item) =>
-          item === val || (item !== null && item !== undefined && String(item) === strVal)
+        const matched = cond.$in.some(
+          (item) =>
+            item === val ||
+            (item !== null && item !== undefined && String(item) === strVal)
         );
         if (!matched) return false;
       }
@@ -55,6 +68,16 @@ function matchesFilter(doc, filter = {}) {
         const lhs = val instanceof Date ? val.getTime() : Number(val);
         const rhs = cond.$lte instanceof Date ? cond.$lte.getTime() : Number(cond.$lte);
         if (!(lhs <= rhs)) return false;
+      }
+      if ('$gte' in cond) {
+        if (val === null || val === undefined) return false;
+        const lhs = val instanceof Date ? val.getTime() : Number(val);
+        const rhs = cond.$gte instanceof Date ? cond.$gte.getTime() : Number(cond.$gte);
+        if (!(lhs >= rhs)) return false;
+      }
+      if ('$regex' in cond) {
+        const re = new RegExp(cond.$regex, cond.$options || '');
+        if (!re.test(String(val || ''))) return false;
       }
     } else {
       if (cond === null) {
@@ -91,10 +114,48 @@ function applyUpdate(doc, update) {
   }
 }
 
-function wrapQuery(resultOrPromise) {
-  const exec = async () => resultOrPromise;
+function wrapQuery(initialValue, isList = false) {
+  let sortSpec = null;
+  let skipCount = 0;
+  let limitCount = null;
+
+  const exec = async () => {
+    let data = await initialValue;
+    if (isList && Array.isArray(data)) {
+      if (sortSpec) {
+        const entries = Object.entries(sortSpec);
+        data = [...data].sort((a, b) => {
+          for (const [k, dir] of entries) {
+            const va = getByPath(a, k);
+            const vb = getByPath(b, k);
+            const na = va instanceof Date ? va.getTime() : va;
+            const nb = vb instanceof Date ? vb.getTime() : vb;
+            if (na < nb) return dir >= 0 ? -1 : 1;
+            if (na > nb) return dir >= 0 ? 1 : -1;
+          }
+          return 0;
+        });
+      }
+      if (skipCount > 0) data = data.slice(skipCount);
+      if (limitCount !== null) data = data.slice(0, limitCount);
+    }
+    return data;
+  };
+
   const query = {
     select() {
+      return query;
+    },
+    sort(spec) {
+      sortSpec = spec;
+      return query;
+    },
+    skip(n) {
+      skipCount = n;
+      return query;
+    },
+    limit(n) {
+      limitCount = n;
       return query;
     },
     lean() {
@@ -121,7 +182,13 @@ class InMemoryCollection {
       return Promise.all(input.map((item) => this.create(item)));
     }
     const id = input._id ? String(input._id) : new mongoose.Types.ObjectId().toString();
-    const doc = this.defaultsFn({ ...clone(input), _id: id });
+    const now = new Date();
+    const doc = this.defaultsFn({
+      createdAt: now,
+      updatedAt: now,
+      ...clone(input),
+      _id: id,
+    });
     this.docs.set(id, doc);
     return Promise.resolve(clone(doc));
   }
@@ -147,7 +214,15 @@ class InMemoryCollection {
         matched.push(clone(doc));
       }
     }
-    return wrapQuery(matched);
+    return wrapQuery(matched, true);
+  }
+
+  countDocuments(filter = {}) {
+    let count = 0;
+    for (const doc of this.docs.values()) {
+      if (matchesFilter(doc, filter)) count += 1;
+    }
+    return Promise.resolve(count);
   }
 
   findByIdAndUpdate(id, update, options = {}) {
@@ -175,19 +250,21 @@ class InMemoryCollection {
         target = this.defaultsFn({ ...seed, _id: id });
         this.docs.set(id, target);
       } else {
-        return Promise.resolve(null);
+        return wrapQuery(null);
       }
     }
 
     const before = clone(target);
     applyUpdate(target, update);
-    return Promise.resolve(clone(options.new ? target : before));
+    target.updatedAt = new Date();
+    return wrapQuery(clone(options.new ? target : before));
   }
 
   updateOne(filter, update) {
     for (const doc of this.docs.values()) {
       if (matchesFilter(doc, filter)) {
         applyUpdate(doc, update);
+        doc.updatedAt = new Date();
         return Promise.resolve({ matchedCount: 1, modifiedCount: 1 });
       }
     }
@@ -248,5 +325,26 @@ export function createInMemoryModels() {
     ...r,
   }));
 
-  return { User, Game, Chat, RatingHistory };
+  const Challenge = new InMemoryCollection((c) => ({
+    acceptedBy: null,
+    ...c,
+  }));
+
+  const Report = new InMemoryCollection((r) => ({
+    status: 'pending',
+    resolutionNote: '',
+    reviewedBy: null,
+    ...r,
+  }));
+
+  const Analysis = new InMemoryCollection((a) => ({
+    depth: 12,
+    evals: [],
+    classifications: [],
+    accuracy: { w: 0, b: 0 },
+    createdAt: new Date(),
+    ...a,
+  }));
+
+  return { User, Game, Chat, RatingHistory, Challenge, Report, Analysis };
 }
