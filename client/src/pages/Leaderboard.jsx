@@ -1,0 +1,181 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Flame, Timer, Trophy, Zap } from 'lucide-react';
+import EmptyState from '../components/common/EmptyState';
+import ErrorState from '../components/common/ErrorState';
+import Loader from '../components/common/Loader';
+import AppLayout from '../components/layout/AppLayout';
+import { profileApi } from '../services/profile.api';
+import { getInitials } from '../utils/formatters';
+
+const CATEGORIES = [
+  { id: 'bullet', label: 'Bullet', icon: Flame },
+  { id: 'blitz', label: 'Blitz', icon: Zap },
+  { id: 'rapid', label: 'Rapid', icon: Timer },
+];
+
+export default function Leaderboard() {
+  const [category, setCategory] = useState('blitz');
+  const [page, setPage] = useState(1);
+  const [players, setPlayers] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const limit = 25;
+
+  const fetchLeaderboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await profileApi.getLeaderboard(category, page, limit);
+      const list = Array.isArray(data) ? data : data?.players || data?.leaderboard || [];
+      setPlayers(list);
+      setTotalPages(data?.pagination?.totalPages || data?.totalPages || 1);
+    } catch (err) {
+      setError(err.message || 'Unable to load leaderboard.');
+    } finally {
+      setLoading(false);
+    }
+  }, [category, page]);
+
+  useEffect(() => {
+    fetchLeaderboard();
+  }, [fetchLeaderboard]);
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#262421] p-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5A524]/15 text-[#F5A524]">
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-[#eceae4]">Arena Leaderboard</h1>
+              <p className="text-xs text-[#a8a49c]">Top rated players by time control category</p>
+            </div>
+          </div>
+
+          <div className="inline-flex rounded-xl border border-white/10 bg-[#161512] p-1">
+            {CATEGORIES.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setCategory(id);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  category === id
+                    ? 'bg-[#F5A524] text-[#161512]'
+                    : 'text-[#a8a49c] hover:text-[#eceae4]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+          {loading ? (
+            <div className="py-12">
+              <Loader label="Loading rankings..." />
+            </div>
+          ) : error ? (
+            <ErrorState title="Leaderboard error" message={error} onRetry={fetchLeaderboard} />
+          ) : players.length === 0 ? (
+            <EmptyState
+              icon={Trophy}
+              title="No ranked players yet"
+              description={`No players currently appear on the ${category} leaderboard.`}
+            />
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/8 text-xs uppercase text-[#78746c]">
+                      <th className="w-20 py-3 pr-3">Rank</th>
+                      <th className="py-3 pr-3">Player</th>
+                      <th className="py-3 pr-3 text-right">Rating</th>
+                      <th className="py-3 text-right hidden sm:table-cell">Games</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/8">
+                    {players.map((entry, idx) => {
+                      const rank = entry.rank ?? (page - 1) * limit + idx + 1;
+                      const rating =
+                        entry.rating ?? entry.ratings?.[category] ?? entry[`${category}Rating`];
+                      return (
+                        <tr key={entry.id || entry._id || entry.username} className="hover:bg-white/[0.02]">
+                          <td className="font-mono-tabular py-3 pr-3 font-bold text-[#F5A524]">
+                            #{rank}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <Link
+                              to={`/u/${entry.username}`}
+                              className="inline-flex items-center gap-2.5 font-medium text-[#eceae4] hover:text-[#F5A524]"
+                            >
+                              {entry.avatar ? (
+                                <img
+                                  src={entry.avatar}
+                                  alt={entry.username}
+                                  className="h-7 w-7 rounded-md object-cover"
+                                />
+                              ) : (
+                                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#769656]/25 text-[11px] font-bold text-[#EEEED2]">
+                                  {getInitials(entry.username)}
+                                </span>
+                              )}
+                              <span>{entry.username}</span>
+                            </Link>
+                          </td>
+                          <td className="font-mono-tabular py-3 pr-3 text-right font-bold text-[#eceae4]">
+                            {rating ?? '—'}
+                          </td>
+                          <td className="font-mono-tabular py-3 text-right text-[#a8a49c] hidden sm:table-cell">
+                            {entry.gamesPlayed ?? entry.totalGames ?? '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-white/8 pt-4 text-xs text-[#a8a49c]">
+                <span>
+                  Page <strong className="text-[#eceae4]">{page}</strong> of{' '}
+                  <strong className="text-[#eceae4]">{totalPages}</strong>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#161512] px-3 py-1.5 font-medium text-[#eceae4] hover:bg-[#2f2c28] disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#161512] px-3 py-1.5 font-medium text-[#eceae4] hover:bg-[#2f2c28] disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </AppLayout>
+  );
+}
