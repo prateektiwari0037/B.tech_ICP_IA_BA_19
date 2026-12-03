@@ -141,14 +141,14 @@ export default function Profile() {
     <AppLayout>
       <div className="space-y-6">
         {/* Header Card */}
-        <section className="rounded-2xl border border-white/8 bg-[#262421] p-6">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {profile.avatar || profile.avatarUrl ? (
                 <img
                   src={profile.avatar || profile.avatarUrl}
                   alt={profile.username}
-                  className="h-16 w-16 rounded-2xl object-cover border border-white/10"
+                  className="h-16 w-16 rounded-2xl object-cover border border-[var(--border-subtle)]"
                 />
               ) : (
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#769656]/30 text-xl font-bold text-[#EEEED2]">
@@ -157,8 +157,8 @@ export default function Profile() {
               )}
 
               <div>
-                <h1 className="text-2xl font-bold text-[#eceae4]">{profile.username}</h1>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#a8a49c]">
+                <h1 className="text-2xl font-bold text-[var(--text-primary)]">{profile.username}</h1>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
                   {profile.createdAt ? (
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5" />
@@ -178,12 +178,12 @@ export default function Profile() {
               { key: 'blitz', label: 'Blitz', icon: Zap, val: ratings.blitz },
               { key: 'rapid', label: 'Rapid', icon: Timer, val: ratings.rapid },
             ].map(({ key, label, icon: Icon, val }) => (
-              <div key={key} className="rounded-xl border border-white/8 bg-[#161512] p-4">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div key={key} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-4">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Icon className="h-4 w-4 text-[#F5A524]" />
                   <span>{label}</span>
                 </div>
-                <p className="font-mono-tabular mt-1.5 text-2xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-1.5 text-2xl font-bold text-[var(--text-primary)]">
                   {val ?? 1200}
                 </p>
               </div>
@@ -194,29 +194,29 @@ export default function Profile() {
         {/* Stats + Rating Chart */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
               <div className="mb-4 flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-[#F5A524]" />
-                <h2 className="text-base font-semibold text-[#eceae4]">Multiplayer Statistics</h2>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">Multiplayer Statistics</h2>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="rounded-xl bg-[#161512] p-3">
-                  <p className="text-xs text-[#a8a49c]">Wins</p>
+                <div className="rounded-xl bg-[var(--background)] p-3">
+                  <p className="text-xs text-[var(--text-secondary)]">Wins</p>
                   <p className="font-mono-tabular mt-1 text-xl font-bold text-[#46a758]">{wins}</p>
                 </div>
-                <div className="rounded-xl bg-[#161512] p-3">
-                  <p className="text-xs text-[#a8a49c]">Losses</p>
+                <div className="rounded-xl bg-[var(--background)] p-3">
+                  <p className="text-xs text-[var(--text-secondary)]">Losses</p>
                   <p className="font-mono-tabular mt-1 text-xl font-bold text-[#E5484D]">
                     {losses}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#161512] p-3">
-                  <p className="text-xs text-[#a8a49c]">Draws</p>
-                  <p className="font-mono-tabular mt-1 text-xl font-bold text-[#eceae4]">{draws}</p>
+                <div className="rounded-xl bg-[var(--background)] p-3">
+                  <p className="text-xs text-[var(--text-secondary)]">Draws</p>
+                  <p className="font-mono-tabular mt-1 text-xl font-bold text-[var(--text-primary)]">{draws}</p>
                 </div>
-                <div className="rounded-xl bg-[#161512] p-3">
-                  <p className="text-xs text-[#a8a49c]">Win Rate</p>
+                <div className="rounded-xl bg-[var(--background)] p-3">
+                  <p className="text-xs text-[var(--text-secondary)]">Win Rate</p>
                   <p className="font-mono-tabular mt-1 text-xl font-bold text-[#F5A524]">
                     {winPct}%
                   </p>
@@ -224,33 +224,33 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
               <div className="mb-3 flex items-center gap-2">
                 <Bot className="h-4 w-4 text-[#F5A524]" />
-                <h2 className="text-base font-semibold text-[#eceae4]">AI Match Statistics</h2>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">AI Match Statistics</h2>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                <div className="rounded-lg bg-[#161512] p-2.5">
-                  <p className="text-[#78746c]">Played</p>
-                  <p className="font-mono-tabular mt-1 text-sm font-bold text-[#eceae4]">
+                <div className="rounded-lg bg-[var(--background)] p-2.5">
+                  <p className="text-[var(--text-muted)]">Played</p>
+                  <p className="font-mono-tabular mt-1 text-sm font-bold text-[var(--text-primary)]">
                     {aiTotal}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#161512] p-2.5">
-                  <p className="text-[#78746c]">Wins</p>
+                <div className="rounded-lg bg-[var(--background)] p-2.5">
+                  <p className="text-[var(--text-muted)]">Wins</p>
                   <p className="font-mono-tabular mt-1 text-sm font-bold text-[#46a758]">
                     {aiStats.wins ?? 0}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#161512] p-2.5">
-                  <p className="text-[#78746c]">Losses</p>
+                <div className="rounded-lg bg-[var(--background)] p-2.5">
+                  <p className="text-[var(--text-muted)]">Losses</p>
                   <p className="font-mono-tabular mt-1 text-sm font-bold text-[#E5484D]">
                     {aiStats.losses ?? 0}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[#161512] p-2.5">
-                  <p className="text-[#78746c]">Draws</p>
-                  <p className="font-mono-tabular mt-1 text-sm font-bold text-[#eceae4]">
+                <div className="rounded-lg bg-[var(--background)] p-2.5">
+                  <p className="text-[var(--text-muted)]">Draws</p>
+                  <p className="font-mono-tabular mt-1 text-sm font-bold text-[var(--text-primary)]">
                     {aiStats.draws ?? 0}
                   </p>
                 </div>
@@ -258,10 +258,10 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 rounded-2xl border border-white/8 bg-[#262421] p-5">
+          <div className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[#eceae4]">Rating History</h2>
-              <div className="inline-flex rounded-lg border border-white/10 bg-[#161512] p-0.5 text-xs">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Rating History</h2>
+              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] p-0.5 text-xs">
                 {['bullet', 'blitz', 'rapid'].map((cat) => (
                   <button
                     key={cat}
@@ -270,7 +270,7 @@ export default function Profile() {
                     className={`rounded-md px-3 py-1 capitalize font-medium transition-colors ${
                       historyCategory === cat
                         ? 'bg-[#F5A524] text-[#161512]'
-                        : 'text-[#a8a49c] hover:text-[#eceae4]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {cat}
@@ -321,10 +321,10 @@ export default function Profile() {
         </div>
 
         {/* Recent Games */}
-        <section className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
           <div className="mb-4 flex items-center gap-2">
             <History className="h-4 w-4 text-[#F5A524]" />
-            <h2 className="text-base font-semibold text-[#eceae4]">Recent Games</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">Recent Games</h2>
           </div>
 
           {games.length === 0 ? (
@@ -337,7 +337,7 @@ export default function Profile() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/8 text-[11px] uppercase text-[#78746c]">
+                  <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase text-[var(--text-muted)]">
                     <th className="py-2.5 pr-3">Opponent</th>
                     <th className="py-2.5 pr-3">Result</th>
                     <th className="py-2.5 pr-3">Time Control</th>
@@ -355,7 +355,7 @@ export default function Profile() {
 
                     return (
                       <tr key={id} className="hover:bg-white/[0.02]">
-                        <td className="py-3 pr-3 font-semibold text-[#eceae4]">
+                        <td className="py-3 pr-3 font-semibold text-[var(--text-primary)]">
                           {g.isAi ? `AI (${opponent})` : opponent}
                         </td>
                         <td className="py-3 pr-3">
@@ -365,13 +365,13 @@ export default function Profile() {
                                 ? 'bg-[#46a758]/15 text-[#46a758]'
                                 : outcome === 'loss'
                                   ? 'bg-[#E5484D]/15 text-[#E5484D]'
-                                  : 'bg-white/10 text-[#a8a49c]'
+                                  : 'bg-[var(--surface-hover-subtle)] text-[var(--text-secondary)]'
                             }`}
                           >
                             {outcome || 'Done'}
                           </span>
                         </td>
-                        <td className="font-mono-tabular py-3 pr-3 text-[#a8a49c]">
+                        <td className="font-mono-tabular py-3 pr-3 text-[var(--text-secondary)]">
                           {formatTimeControl(g.timeControl)}
                         </td>
                         <td className="font-mono-tabular py-3 pr-3">
@@ -382,23 +382,23 @@ export default function Profile() {
                                   ? 'text-[#46a758]'
                                   : Number(delta) < 0
                                     ? 'text-[#E5484D]'
-                                    : 'text-[#a8a49c]'
+                                    : 'text-[var(--text-secondary)]'
                               }
                             >
                               {Number(delta) > 0 ? `+${delta}` : delta}
                             </span>
                           ) : (
-                            <span className="text-[#78746c]">Unrated</span>
+                            <span className="text-[var(--text-muted)]">Unrated</span>
                           )}
                         </td>
-                        <td className="py-3 pr-3 text-[#78746c]">
+                        <td className="py-3 pr-3 text-[var(--text-muted)]">
                           {formatRelativeDate(g.createdAt)}
                         </td>
                         <td className="py-3 text-right">
                           <div className="inline-flex items-center gap-2">
                             <Link
                               to={`/review/${id}`}
-                              className="rounded-lg border border-white/10 bg-[#161512] px-2.5 py-1.5 font-medium text-[#eceae4] hover:border-[#F5A524]/50 hover:text-[#F5A524]"
+                              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1.5 font-medium text-[var(--text-primary)] hover:border-[#F5A524]/50 hover:text-[#F5A524]"
                             >
                               Review
                             </Link>
@@ -406,7 +406,7 @@ export default function Profile() {
                               type="button"
                               disabled={downloadingId === id}
                               onClick={() => handleDownloadPgn(id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#161512] px-2.5 py-1.5 font-medium text-[#a8a49c] hover:text-[#eceae4] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1.5 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"
                             >
                               <Download className="h-3.5 w-3.5" />
                               PGN

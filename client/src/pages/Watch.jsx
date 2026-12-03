@@ -167,7 +167,7 @@ export default function Watch() {
         </div>
 
         <div className="lg:col-span-5 xl:col-span-4 space-y-3.5">
-          <div className="rounded-xl border border-white/8 bg-[#262421] p-4 space-y-3">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5A524]/15 px-2.5 py-1 text-xs font-semibold text-[#F5A524]">
                 <Eye className="h-3.5 w-3.5" />
@@ -176,30 +176,30 @@ export default function Watch() {
               <ConnectionStatus status={connectionStatus} />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#a8a49c]">
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
               <span>
                 {rated ? 'Rated' : 'Casual'} &bull;{' '}
-                <strong className="font-mono-tabular text-[#eceae4]">
+                <strong className="font-mono-tabular text-[var(--text-primary)]">
                   {formatTimeControl(timeControl)}
                 </strong>
               </span>
-              <span className="capitalize font-medium text-[#eceae4]">Status: {status}</span>
+              <span className="capitalize font-medium text-[var(--text-primary)]">Status: {status}</span>
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/8 pt-2.5">
-              <span className="text-[11px] text-[#78746c]">Read-only spectator view</span>
+            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5">
+              <span className="text-[11px] text-[var(--text-muted)]">Read-only spectator view</span>
               <BoardControls onFlip={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))} />
             </div>
           </div>
 
           {result ? (
             <div className="rounded-xl border border-[#F5A524]/40 bg-[#F5A524]/10 p-4 text-center space-y-2">
-              <p className="text-sm font-bold text-[#eceae4]">
+              <p className="text-sm font-bold text-[var(--text-primary)]">
                 {result.winner === 'draw' || !result.winner
                   ? 'Game Drawn'
                   : `${result.winner === 'white' ? 'White' : 'Black'} Wins`}
               </p>
-              <p className="text-xs capitalize text-[#a8a49c]">{result.reason || 'Completed'}</p>
+              <p className="text-xs capitalize text-[var(--text-secondary)]">{result.reason || 'Completed'}</p>
               <Link
                 to={`/review/${gameId}`}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5A524] px-3.5 py-1.5 text-xs font-semibold text-[#161512] hover:bg-[#ffb43b]"

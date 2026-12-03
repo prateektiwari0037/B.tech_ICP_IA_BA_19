@@ -162,15 +162,15 @@ export default function Home() {
     <AppLayout>
       <div className="space-y-6">
         {/* Welcome Banner */}
-        <section className="rounded-2xl border border-white/8 bg-[#262421] p-5 sm:p-6">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#eceae4]">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {isAuthenticated && user
                   ? `Welcome back, ${user.username}`
                   : 'Online Chess Arena'}
               </h1>
-              <p className="mt-1 text-sm text-[#a8a49c]">
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 {isAuthenticated
                   ? 'Choose a time control to enter matchmaking, or sharpen your tactics against Stockfish.'
                   : 'Sign in to compete in rated matches, track your Elo progression, and unlock AI game review.'}
@@ -178,11 +178,11 @@ export default function Home() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-xs text-[#a8a49c]">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-secondary)]">
                 <Users className="h-4 w-4 text-[#46a758]" />
                 <span>
                   Online Players:{' '}
-                  <strong className="font-mono-tabular text-[#eceae4]">
+                  <strong className="font-mono-tabular text-[var(--text-primary)]">
                     {onlineCount !== null ? onlineCount : '—'}
                   </strong>
                 </span>
@@ -203,30 +203,30 @@ export default function Home() {
           {/* User Ratings Row */}
           {isAuthenticated ? (
             <div className="mt-5 grid grid-cols-3 gap-3">
-              <div className="rounded-xl border border-white/8 bg-[#161512] p-3.5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-3.5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Flame className="h-3.5 w-3.5 text-[#F5A524]" />
                   <span>Bullet</span>
                 </div>
-                <p className="font-mono-tabular mt-1 text-xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-1 text-xl font-bold text-[var(--text-primary)]">
                   {ratings.bullet}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#161512] p-3.5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-3.5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Zap className="h-3.5 w-3.5 text-[#F5A524]" />
                   <span>Blitz</span>
                 </div>
-                <p className="font-mono-tabular mt-1 text-xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-1 text-xl font-bold text-[var(--text-primary)]">
                   {ratings.blitz}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/8 bg-[#161512] p-3.5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-3.5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Timer className="h-3.5 w-3.5 text-[#F5A524]" />
                   <span>Rapid</span>
                 </div>
-                <p className="font-mono-tabular mt-1 text-xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-1 text-xl font-bold text-[var(--text-primary)]">
                   {ratings.rapid}
                 </p>
               </div>
@@ -252,11 +252,11 @@ export default function Home() {
 
           <div className="space-y-6">
             {/* Play vs AI Card */}
-            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-semibold text-[#eceae4]">Play vs Stockfish AI</h3>
-                  <p className="mt-0.5 text-xs text-[#a8a49c]">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">Play vs Stockfish AI</h3>
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     8 calibrated difficulty levels with unrated practice and full post-game review.
                   </p>
                 </div>
@@ -281,11 +281,11 @@ export default function Home() {
             />
 
             {/* Recent Performance */}
-            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <History className="h-4 w-4 text-[#F5A524]" />
-                  <h3 className="text-base font-semibold text-[#eceae4]">Recent Performance</h3>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">Recent Performance</h3>
                 </div>
                 {isAuthenticated && user?.username ? (
                   <Link
@@ -298,7 +298,7 @@ export default function Home() {
               </div>
 
               {!isAuthenticated ? (
-                <p className="text-xs text-[#a8a49c]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Sign in to view your recent matches and accuracy trends.
                 </p>
               ) : recentLoading ? (
@@ -321,8 +321,8 @@ export default function Home() {
                     return (
                       <div key={id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-[#eceae4]">vs {opponent}</p>
-                          <p className="text-[#78746c]">
+                          <p className="truncate font-medium text-[var(--text-primary)]">vs {opponent}</p>
+                          <p className="text-[var(--text-muted)]">
                             {formatTimeControl(g.timeControl)} &bull; {formatRelativeDate(g.createdAt)}
                           </p>
                         </div>
@@ -333,14 +333,14 @@ export default function Home() {
                                 ? 'bg-[#46a758]/15 text-[#46a758]'
                                 : outcome === 'loss'
                                   ? 'bg-[#E5484D]/15 text-[#E5484D]'
-                                  : 'bg-white/10 text-[#a8a49c]'
+                                  : 'bg-[var(--surface-hover-subtle)] text-[var(--text-secondary)]'
                             }`}
                           >
                             {outcome || 'Done'}
                           </span>
                           <Link
                             to={`/review/${id}`}
-                            className="rounded border border-white/10 px-2 py-1 text-[#a8a49c] hover:text-[#eceae4]"
+                            className="rounded border border-[var(--border-subtle)] px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           >
                             Review
                           </Link>

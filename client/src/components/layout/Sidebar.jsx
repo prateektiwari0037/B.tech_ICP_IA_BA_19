@@ -21,7 +21,7 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="Quick rail"
-      className="hidden lg:flex w-16 shrink-0 flex-col items-center gap-2 border-r border-white/8 bg-[#1b1916] py-4"
+      className="hidden lg:flex w-16 shrink-0 flex-col items-center gap-2 border-r border-[var(--border-subtle)] bg-[var(--surface)] py-4"
     >
       {items.map(({ to, label, icon: Icon, end }) => (
         <NavLink
@@ -31,8 +31,8 @@ export default function Sidebar() {
           className={({ isActive }) =>
             `flex w-12 flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-colors ${
               isActive
-                ? 'bg-[#262421] text-[#F5A524] ring-1 ring-[#F5A524]/30'
-                : 'text-[#a8a49c] hover:bg-[#262421]/60 hover:text-[#eceae4]'
+                ? 'bg-[var(--surface)] text-[#F5A524] ring-1 ring-[#F5A524]/30'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--surface)]/60 hover:text-[var(--text-primary)]'
             }`
           }
         >

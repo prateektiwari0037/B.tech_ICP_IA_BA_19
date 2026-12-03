@@ -1,16 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import ChessClock from '../components/clock/ChessClock';
 import GameChat from '../components/game/GameChat';
 import GameControls from '../components/game/GameControls';
+import Navbar from '../components/layout/Navbar';
 import MatchmakingPanel from '../components/lobby/MatchmakingPanel';
 import CoachPanel from '../components/review/CoachPanel';
 import MoveClassification from '../components/review/MoveClassification';
 import { useMatchmakingStore } from '../store/matchmakingStore';
+import { useUiStore } from '../store/uiStore';
 
 describe('Core UI components', () => {
   beforeEach(() => {
     useMatchmakingStore.getState().cancelSearch();
+    useUiStore.getState().setTheme('dark');
   });
 
   it('renders ChessClock with red danger styling and tenths under 10 seconds', () => {
@@ -100,5 +104,24 @@ describe('Core UI components', () => {
 
     fireEvent.click(screen.getByText('3+2').closest('button'));
     expect(onJoinQueue).toHaveBeenCalledWith('3+2', true);
+  });
+
+  it('toggles the theme from the navbar and updates its accessible icon label', () => {
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    const lightButton = screen.getByRole('button', { name: 'Switch to light theme' });
+    expect(lightButton.title).toBe('Switch to light theme');
+    expect(lightButton.querySelector('svg')).toHaveClass('lucide-sun');
+
+    fireEvent.click(lightButton);
+
+    const darkButton = screen.getByRole('button', { name: 'Switch to dark theme' });
+    expect(useUiStore.getState().theme).toBe('light');
+    expect(darkButton.title).toBe('Switch to dark theme');
+    expect(darkButton.querySelector('svg')).toHaveClass('lucide-moon');
   });
 });

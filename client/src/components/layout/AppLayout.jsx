@@ -4,7 +4,7 @@ import Footer from './Footer';
 
 export default function AppLayout({ children, showFooter = true, compact = false }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#161512] text-[#eceae4]">
+    <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
       <Navbar />
       <div className="flex flex-1">
         <Sidebar />

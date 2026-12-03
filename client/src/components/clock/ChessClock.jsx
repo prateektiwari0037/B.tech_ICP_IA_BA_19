@@ -53,7 +53,7 @@ export default function ChessClock({
             : 'border-[#E5484D]/50 bg-[#E5484D]/15 text-[#E5484D]'
           : isActive
             ? 'border-[#EEEED2]/60 bg-[#EEEED2] text-[#161512]'
-            : 'border-white/10 bg-[#161512] text-[#a8a49c]'
+            : 'border-[var(--border-subtle)] bg-[var(--background)] text-[var(--text-secondary)]'
       }`}
     >
       <Clock className="h-4 w-4 shrink-0 opacity-75" />

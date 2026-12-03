@@ -413,14 +413,14 @@ export default function PlayAI() {
         {/* Right setup / game panel */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-4">
           {phase === 'setup' ? (
-            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5 space-y-5">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-5">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5A524]/15 text-[#F5A524]">
                   <Bot className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="text-lg font-bold text-[#eceae4]">Play vs Stockfish AI</h1>
-                  <p className="text-xs text-[#a8a49c]">
+                  <h1 className="text-lg font-bold text-[var(--text-primary)]">Play vs Stockfish AI</h1>
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Unrated practice &bull; 8 difficulty levels
                   </p>
                 </div>
@@ -429,7 +429,7 @@ export default function PlayAI() {
               {/* 8 Difficulty levels */}
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#a8a49c]">Difficulty Level</span>
+                  <span className="font-medium text-[var(--text-secondary)]">Difficulty Level</span>
                   <span className="font-semibold text-[#F5A524]">
                     Lv.{difficultyConfig.level} &bull; {difficultyConfig.label} ({difficultyConfig.elo})
                   </span>
@@ -443,7 +443,7 @@ export default function PlayAI() {
                       className={`rounded-lg border py-2 text-center transition-colors ${
                         selectedLevel === lvl.level
                           ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
-                          : 'border-white/10 bg-[#161512] text-[#a8a49c] hover:text-[#eceae4]'
+                          : 'border-[var(--border-subtle)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <div className="font-mono-tabular text-sm font-bold">{lvl.level}</div>
@@ -455,7 +455,7 @@ export default function PlayAI() {
 
               {/* Colour selection */}
               <div>
-                <span className="mb-2 block text-xs font-medium text-[#a8a49c]">Play as</span>
+                <span className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">Play as</span>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { id: 'white', label: 'White' },
@@ -469,7 +469,7 @@ export default function PlayAI() {
                       className={`rounded-lg border py-2 text-xs font-semibold transition-colors ${
                         selectedColor === opt.id
                           ? 'border-[#F5A524] bg-[#F5A524] text-[#161512]'
-                          : 'border-white/10 bg-[#161512] text-[#eceae4] hover:bg-[#2f2c28]'
+                          : 'border-[var(--border-subtle)] bg-[var(--background)] text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]'
                       }`}
                     >
                       {opt.label}
@@ -480,14 +480,14 @@ export default function PlayAI() {
 
               {/* Time control */}
               <div>
-                <label htmlFor="ai-tc" className="mb-1.5 block text-xs font-medium text-[#a8a49c]">
+                <label htmlFor="ai-tc" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Time Control
                 </label>
                 <select
                   id="ai-tc"
                   value={selectedTc}
                   onChange={(e) => setSelectedTc(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-sm text-[#eceae4] focus:border-[#F5A524] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#F5A524] focus:outline-none"
                 >
                   {AI_TIME_CONTROLS.map((tc) => (
                     <option key={tc.value} value={tc.value}>
@@ -509,13 +509,13 @@ export default function PlayAI() {
             </div>
           ) : (
             <div className="space-y-3.5">
-              <div className="rounded-xl border border-white/8 bg-[#262421] p-4 space-y-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#eceae4]">
+                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                       vs Stockfish Lv.{difficultyConfig.level}
                     </h2>
-                    <p className="text-xs text-[#a8a49c]">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       Unrated &bull; {selectedTc}
                     </p>
                   </div>
@@ -545,7 +545,7 @@ export default function PlayAI() {
                       setResult(null);
                       setEngineError('');
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#161512] py-2 text-xs font-semibold text-[#eceae4] hover:bg-[#2f2c28]"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     New Setup

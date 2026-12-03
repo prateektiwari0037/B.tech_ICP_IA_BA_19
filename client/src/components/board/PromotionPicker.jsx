@@ -19,10 +19,10 @@ export default function PromotionPicker({ color = 'w', onSelect, onCancel }) {
       onClick={onCancel}
     >
       <div
-        className="rounded-2xl border border-white/15 bg-[#262421] p-4 shadow-2xl"
+        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="mb-3 text-center text-sm font-semibold text-[#eceae4]">
+        <p className="mb-3 text-center text-sm font-semibold text-[var(--text-primary)]">
           Promote pawn to
         </p>
         <div className="grid grid-cols-4 gap-2">
@@ -35,7 +35,7 @@ export default function PromotionPicker({ color = 'w', onSelect, onCancel }) {
                 type="button"
                 aria-label={label}
                 onClick={() => onSelect(type)}
-                className="flex h-16 w-16 flex-col items-center justify-center rounded-xl border border-white/10 bg-[#161512] p-2 hover:border-[#F5A524] hover:bg-[#2f2c28] transition-colors"
+                className="flex h-16 w-16 flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-2 hover:border-[#F5A524] hover:bg-[var(--surface-elevated)] transition-colors"
               >
                 {PieceRenderer ? <PieceRenderer /> : <span className="text-lg font-bold">{type}</span>}
               </button>
@@ -45,7 +45,7 @@ export default function PromotionPicker({ color = 'w', onSelect, onCancel }) {
         <button
           type="button"
           onClick={onCancel}
-          className="mt-3 w-full rounded-lg py-1.5 text-xs font-medium text-[#a8a49c] hover:bg-white/5 hover:text-[#eceae4]"
+          className="mt-3 w-full rounded-lg py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover-subtle)] hover:text-[var(--text-primary)]"
         >
           Cancel
         </button>

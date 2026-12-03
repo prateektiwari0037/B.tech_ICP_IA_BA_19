@@ -12,9 +12,9 @@ export default function CoachPanel({
   const canExplain = currentPly > 0;
 
   return (
-    <div className="rounded-xl border border-white/8 bg-[#262421] p-4 space-y-3">
+    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#a8a49c]">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           <Sparkles className="h-3.5 w-3.5 text-[#F5A524]" />
           <span>AI Coach</span>
         </div>
@@ -40,12 +40,12 @@ export default function CoachPanel({
       </div>
 
       {!canExplain ? (
-        <p className="text-xs text-[#78746c]">
+        <p className="text-xs text-[var(--text-muted)]">
           Select any move from the move list or evaluation graph to ask the AI Coach for an explanation.
         </p>
       ) : loading ? (
-        <div className="rounded-lg border border-white/8 bg-[#161512] p-4 text-center text-xs text-[#a8a49c]">
-          Generating coaching insight for move <strong className="text-[#eceae4]">{moveSan}</strong>...
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] p-4 text-center text-xs text-[var(--text-secondary)]">
+          Generating coaching insight for move <strong className="text-[var(--text-primary)]">{moveSan}</strong>...
         </div>
       ) : error ? (
         <ErrorState
@@ -55,11 +55,11 @@ export default function CoachPanel({
           className="p-4"
         />
       ) : explanation ? (
-        <div className="space-y-2.5 rounded-lg border border-white/10 bg-[#161512] p-3.5 text-xs">
+        <div className="space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] p-3.5 text-xs">
           {explanation.summary || explanation.reason || explanation.whyBad ? (
             <div>
               <p className="font-semibold text-[#F5A524]">Move Assessment</p>
-              <p className="mt-0.5 leading-relaxed text-[#eceae4]">
+              <p className="mt-0.5 leading-relaxed text-[var(--text-primary)]">
                 {explanation.whyBad || explanation.reason || explanation.summary}
               </p>
             </div>
@@ -68,33 +68,33 @@ export default function CoachPanel({
           {explanation.bestMove ? (
             <div>
               <p className="font-semibold text-[#46a758]">Engine Best Move</p>
-              <p className="font-mono-tabular mt-0.5 text-[#eceae4]">{explanation.bestMove}</p>
+              <p className="font-mono-tabular mt-0.5 text-[var(--text-primary)]">{explanation.bestMove}</p>
             </div>
           ) : null}
 
           {explanation.missedThreat ? (
             <div>
               <p className="font-semibold text-[#E5484D]">Missed Threat</p>
-              <p className="mt-0.5 leading-relaxed text-[#eceae4]">{explanation.missedThreat}</p>
+              <p className="mt-0.5 leading-relaxed text-[var(--text-primary)]">{explanation.missedThreat}</p>
             </div>
           ) : null}
 
           {explanation.takeaway || explanation.lesson ? (
             <div>
-              <p className="font-semibold text-[#a8a49c]">Key Takeaway</p>
-              <p className="mt-0.5 leading-relaxed text-[#eceae4]">
+              <p className="font-semibold text-[var(--text-secondary)]">Key Takeaway</p>
+              <p className="mt-0.5 leading-relaxed text-[var(--text-primary)]">
                 {explanation.takeaway || explanation.lesson}
               </p>
             </div>
           ) : null}
 
           {typeof explanation === 'string' ? (
-            <p className="leading-relaxed text-[#eceae4]">{explanation}</p>
+            <p className="leading-relaxed text-[var(--text-primary)]">{explanation}</p>
           ) : null}
         </div>
       ) : (
-        <p className="text-xs text-[#a8a49c]">
-          Click <strong className="text-[#eceae4]">Explain this move</strong> to inspect{' '}
+        <p className="text-xs text-[var(--text-secondary)]">
+          Click <strong className="text-[var(--text-primary)]">Explain this move</strong> to inspect{' '}
           <span className="font-mono-tabular text-[#F5A524]">{moveSan || `ply ${currentPly}`}</span>.
         </p>
       )}

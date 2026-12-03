@@ -19,7 +19,7 @@ export default function EvalBar({ cp = 0, mate = null, orientation = 'white' }) 
   return (
     <div
       aria-label={`Position evaluation: ${label}`}
-      className="relative flex h-full min-h-[300px] w-7 shrink-0 flex-col overflow-hidden rounded-lg border border-white/15 bg-[#161512]"
+      className="relative flex h-full min-h-[300px] w-7 shrink-0 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--background)]"
     >
       {/* Top half depends on orientation */}
       {orientation === 'white' ? (

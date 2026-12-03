@@ -46,18 +46,18 @@ export default function Leaderboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#262421] p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5A524]/15 text-[#F5A524]">
               <Trophy className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#eceae4]">Arena Leaderboard</h1>
-              <p className="text-xs text-[#a8a49c]">Top rated players by time control category</p>
+              <h1 className="text-xl font-bold text-[var(--text-primary)]">Arena Leaderboard</h1>
+              <p className="text-xs text-[var(--text-secondary)]">Top rated players by time control category</p>
             </div>
           </div>
 
-          <div className="inline-flex rounded-xl border border-white/10 bg-[#161512] p-1">
+          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-1">
             {CATEGORIES.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -69,7 +69,7 @@ export default function Leaderboard() {
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   category === id
                     ? 'bg-[#F5A524] text-[#161512]'
-                    : 'text-[#a8a49c] hover:text-[#eceae4]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -79,7 +79,7 @@ export default function Leaderboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
           {loading ? (
             <div className="py-12">
               <Loader label="Loading rankings..." />
@@ -97,7 +97,7 @@ export default function Leaderboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/8 text-xs uppercase text-[#78746c]">
+                    <tr className="border-b border-[var(--border-subtle)] text-xs uppercase text-[var(--text-muted)]">
                       <th className="w-20 py-3 pr-3">Rank</th>
                       <th className="py-3 pr-3">Player</th>
                       <th className="py-3 pr-3 text-right">Rating</th>
@@ -117,7 +117,7 @@ export default function Leaderboard() {
                           <td className="py-3 pr-3">
                             <Link
                               to={`/u/${entry.username}`}
-                              className="inline-flex items-center gap-2.5 font-medium text-[#eceae4] hover:text-[#F5A524]"
+                              className="inline-flex items-center gap-2.5 font-medium text-[var(--text-primary)] hover:text-[#F5A524]"
                             >
                               {entry.avatar ? (
                                 <img
@@ -133,10 +133,10 @@ export default function Leaderboard() {
                               <span>{entry.username}</span>
                             </Link>
                           </td>
-                          <td className="font-mono-tabular py-3 pr-3 text-right font-bold text-[#eceae4]">
+                          <td className="font-mono-tabular py-3 pr-3 text-right font-bold text-[var(--text-primary)]">
                             {rating ?? '—'}
                           </td>
-                          <td className="font-mono-tabular py-3 text-right text-[#a8a49c] hidden sm:table-cell">
+                          <td className="font-mono-tabular py-3 text-right text-[var(--text-secondary)] hidden sm:table-cell">
                             {entry.gamesPlayed ?? entry.totalGames ?? '—'}
                           </td>
                         </tr>
@@ -146,17 +146,17 @@ export default function Leaderboard() {
                 </table>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-white/8 pt-4 text-xs text-[#a8a49c]">
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
                 <span>
-                  Page <strong className="text-[#eceae4]">{page}</strong> of{' '}
-                  <strong className="text-[#eceae4]">{totalPages}</strong>
+                  Page <strong className="text-[var(--text-primary)]">{page}</strong> of{' '}
+                  <strong className="text-[var(--text-primary)]">{totalPages}</strong>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#161512] px-3 py-1.5 font-medium text-[#eceae4] hover:bg-[#2f2c28] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-1.5 font-medium text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Previous
@@ -165,7 +165,7 @@ export default function Leaderboard() {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#161512] px-3 py-1.5 font-medium text-[#eceae4] hover:bg-[#2f2c28] disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-1.5 font-medium text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />

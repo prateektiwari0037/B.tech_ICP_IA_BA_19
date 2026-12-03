@@ -20,8 +20,8 @@ function NotFoundPage() {
     <AppLayout>
       <div className="mx-auto max-w-md py-20 text-center">
         <p className="font-mono-tabular text-5xl font-bold text-[#F5A524]">404</p>
-        <h1 className="mt-3 text-xl font-semibold text-[#eceae4]">Page not found</h1>
-        <p className="mt-1.5 text-sm text-[#a8a49c]">
+        <h1 className="mt-3 text-xl font-semibold text-[var(--text-primary)]">Page not found</h1>
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
           The arena page you requested does not exist.
         </p>
         <Link

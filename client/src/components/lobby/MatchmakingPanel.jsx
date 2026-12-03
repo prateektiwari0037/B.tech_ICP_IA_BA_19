@@ -30,24 +30,24 @@ export default function MatchmakingPanel({ onJoinQueue, onCancelQueue, disabled 
   }, [inQueue, searchingSince]);
 
   return (
-    <section aria-labelledby="quick-match-heading" className="rounded-2xl border border-white/8 bg-[#262421]/60 p-5">
+    <section aria-labelledby="quick-match-heading" className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/60 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="quick-match-heading" className="text-lg font-semibold text-[#eceae4]">
+          <h2 id="quick-match-heading" className="text-lg font-semibold text-[var(--text-primary)]">
             Quick Matchmaking
           </h2>
-          <p className="text-xs text-[#a8a49c]">
+          <p className="text-xs text-[var(--text-secondary)]">
             Select a time control to enter the live rating queue.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-white/10 bg-[#161512] p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] p-0.5 text-xs">
           <button
             type="button"
             disabled={inQueue}
             onClick={() => setRated(true)}
             className={`rounded-md px-3 py-1 font-medium transition-colors ${
-              rated ? 'bg-[#F5A524] text-[#161512]' : 'text-[#a8a49c] hover:text-[#eceae4]'
+              rated ? 'bg-[#F5A524] text-[#161512]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             } disabled:opacity-60`}
           >
             Rated
@@ -57,7 +57,7 @@ export default function MatchmakingPanel({ onJoinQueue, onCancelQueue, disabled 
             disabled={inQueue}
             onClick={() => setRated(false)}
             className={`rounded-md px-3 py-1 font-medium transition-colors ${
-              !rated ? 'bg-[#F5A524] text-[#161512]' : 'text-[#a8a49c] hover:text-[#eceae4]'
+              !rated ? 'bg-[#F5A524] text-[#161512]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             } disabled:opacity-60`}
           >
             Casual
@@ -73,10 +73,10 @@ export default function MatchmakingPanel({ onJoinQueue, onCancelQueue, disabled 
           <div className="flex items-center gap-3.5">
             <Loader2 className="h-6 w-6 animate-spin text-[#F5A524]" />
             <div>
-              <p className="text-sm font-semibold text-[#eceae4]">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 Searching for an opponent ({activeTimeControl} &bull; {rated ? 'Rated' : 'Casual'})
               </p>
-              <p className="font-mono-tabular text-xs text-[#a8a49c]">
+              <p className="font-mono-tabular text-xs text-[var(--text-secondary)]">
                 Waiting in queue: {elapsedSec}s
               </p>
             </div>
@@ -85,7 +85,7 @@ export default function MatchmakingPanel({ onJoinQueue, onCancelQueue, disabled 
           <button
             type="button"
             onClick={onCancelQueue}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#262421] px-4 py-2 text-sm font-medium text-[#eceae4] hover:bg-[#383530] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
           >
             <X className="h-4 w-4 text-[#E5484D]" />
             Cancel Search

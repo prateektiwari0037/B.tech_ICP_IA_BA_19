@@ -69,11 +69,11 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
   };
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-[#eceae4]">Challenge a Friend</h3>
-          <p className="mt-0.5 text-xs text-[#a8a49c]">
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">Challenge a Friend</h3>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Generate a private invite link with your preferred rules.
           </p>
         </div>
@@ -84,14 +84,14 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
 
       <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
         <div>
-          <label htmlFor="challenge-tc" className="mb-1 block text-[#a8a49c]">
+          <label htmlFor="challenge-tc" className="mb-1 block text-[var(--text-secondary)]">
             Time Control
           </label>
           <select
             id="challenge-tc"
             value={timeControl}
             onChange={(e) => setTimeControl(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-[#161512] px-2.5 py-2 text-[#eceae4] focus:border-[#F5A524] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-2 text-[var(--text-primary)] focus:border-[#F5A524] focus:outline-none"
           >
             {CHALLENGE_TIME_CONTROLS.map((tc) => (
               <option key={tc} value={tc}>
@@ -102,14 +102,14 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
         </div>
 
         <div>
-          <label htmlFor="challenge-color" className="mb-1 block text-[#a8a49c]">
+          <label htmlFor="challenge-color" className="mb-1 block text-[var(--text-secondary)]">
             Your Colour
           </label>
           <select
             id="challenge-color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-[#161512] px-2.5 py-2 text-[#eceae4] focus:border-[#F5A524] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-2 text-[var(--text-primary)] focus:border-[#F5A524] focus:outline-none"
           >
             <option value="random">Random</option>
             <option value="white">White</option>
@@ -118,12 +118,12 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
         </div>
       </div>
 
-      <label className="mt-3 inline-flex items-center gap-2 text-xs text-[#a8a49c] cursor-pointer">
+      <label className="mt-3 inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
         <input
           type="checkbox"
           checked={rated}
           onChange={(e) => setRated(e.target.checked)}
-          className="h-3.5 w-3.5 rounded border-white/20 bg-[#161512] accent-[#F5A524]"
+          className="h-3.5 w-3.5 rounded border-[var(--border-subtle)] bg-[var(--background)] accent-[#F5A524]"
         />
         Rated game (affects Elo)
       </label>
@@ -132,7 +132,7 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
         type="button"
         disabled={loading}
         onClick={handleCreateChallenge}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#2f2c28] py-2.5 text-sm font-semibold text-[#eceae4] hover:border-[#F5A524]/50 hover:bg-[#383530] disabled:opacity-60 transition-colors"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[#F5A524]/50 hover:bg-[var(--surface-hover)] disabled:opacity-60 transition-colors"
       >
         <Link2 className="h-4 w-4 text-[#F5A524]" />
         {loading ? 'Creating Invite...' : 'Generate Challenge Link'}
@@ -145,13 +145,13 @@ export default function ChallengeFriendCard({ isAuthenticated, onRequireAuth }) 
       ) : null}
 
       {challengeLink ? (
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#F5A524]/30 bg-[#161512] p-2">
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#F5A524]/30 bg-[var(--background)] p-2">
           <input
             type="text"
             readOnly
             value={challengeLink}
             aria-label="Challenge invite URL"
-            className="min-w-0 flex-1 bg-transparent px-1 text-xs text-[#eceae4] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-1 text-xs text-[var(--text-primary)] focus:outline-none"
           />
           <button
             type="button"
