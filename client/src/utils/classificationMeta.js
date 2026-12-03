@@ -17,7 +17,8 @@ export const CLASSIFICATION_META = {
   good: {
     symbol: '✓',
     label: 'Good',
-    classes: 'border-white/15 bg-white/5 text-[#eceae4]',
+    classes:
+      'border-[var(--border-subtle)] bg-[var(--surface-hover-subtle)] text-[var(--text-primary)]',
   },
   inaccuracy: {
     symbol: '?!',

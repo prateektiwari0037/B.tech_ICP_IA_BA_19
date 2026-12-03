@@ -252,16 +252,16 @@ export default function LocalGame() {
     <AppLayout showFooter={phase === 'setup'} compact={phase !== 'setup'}>
       {phase === 'setup' ? (
         <div className="mx-auto max-w-2xl space-y-6 py-4">
-          <div className="rounded-2xl border border-white/8 bg-[#262421] p-6">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#769656]/25 text-[#9fc478]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#769656]/25 text-[#769656]">
                 <Users className="h-6 w-6" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-[#eceae4]">
+                <h1 className="text-2xl font-bold text-[var(--text-primary)]">
                   2 Players — Pass &amp; Play
                 </h1>
-                <p className="text-xs text-[#a8a49c]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Play chess together on the same device without AI or engine analysis.
                 </p>
               </div>
@@ -271,7 +271,7 @@ export default function LocalGame() {
               {/* Player Names */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="local-white-name" className="mb-1.5 block text-xs font-medium text-[#a8a49c]">
+                  <label htmlFor="local-white-name" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     White Player Name
                   </label>
                   <input
@@ -281,11 +281,11 @@ export default function LocalGame() {
                     value={whiteName}
                     onChange={(e) => setWhiteName(e.target.value)}
                     placeholder="Player 1"
-                    className="w-full rounded-xl border border-white/10 bg-[#161512] px-3.5 py-2.5 text-sm text-[#eceae4] focus:border-[#F5A524] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[#F5A524] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="local-black-name" className="mb-1.5 block text-xs font-medium text-[#a8a49c]">
+                  <label htmlFor="local-black-name" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     Black Player Name
                   </label>
                   <input
@@ -295,14 +295,14 @@ export default function LocalGame() {
                     value={blackName}
                     onChange={(e) => setBlackName(e.target.value)}
                     placeholder="Player 2"
-                    className="w-full rounded-xl border border-white/10 bg-[#161512] px-3.5 py-2.5 text-sm text-[#eceae4] focus:border-[#F5A524] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[#F5A524] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Time Control */}
               <div>
-                <span className="mb-2 block text-sm font-medium text-[#eceae4]">Time Control</span>
+                <span className="mb-2 block text-sm font-medium text-[var(--text-primary)]">Time Control</span>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                   {LOCAL_TIME_CONTROLS.map((tc) => (
                     <button
@@ -312,7 +312,7 @@ export default function LocalGame() {
                       className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                         selectedTc === tc.value
                           ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
-                          : 'border-white/10 bg-[#161512] text-[#a8a49c] hover:text-[#eceae4]'
+                          : 'border-[var(--border-subtle)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {tc.label}
@@ -322,10 +322,10 @@ export default function LocalGame() {
               </div>
 
               {/* Auto-Flip Toggle */}
-              <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#161512] px-4 py-3 text-sm cursor-pointer">
+              <label className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] px-4 py-3 text-sm cursor-pointer">
                 <div>
-                  <span className="font-medium text-[#eceae4]">Auto-flip board each turn</span>
-                  <p className="text-xs text-[#78746c]">
+                  <span className="font-medium text-[var(--text-primary)]">Auto-flip board each turn</span>
+                  <p className="text-xs text-[var(--text-muted)]">
                     Rotates the board automatically when passing the device between moves.
                   </p>
                 </div>
@@ -400,23 +400,23 @@ export default function LocalGame() {
 
           {/* Right Panel */}
           <div className="lg:col-span-5 xl:col-span-4 space-y-3.5">
-            <div className="flex items-center justify-between rounded-xl border border-white/8 bg-[#262421] px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#eceae4]">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   2 Players (Pass &amp; Play)
                 </h2>
-                <p className="text-xs text-[#a8a49c]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   {phase === 'playing'
                     ? `${turn === 'w' ? whitePlayer.username : blackPlayer.username}'s turn`
                     : result?.reason || 'Match completed'}
                 </p>
               </div>
-              <span className="rounded-lg bg-[#769656]/20 px-2.5 py-1 text-xs font-semibold text-[#9fc478]">
+              <span className="rounded-lg bg-[#769656]/20 px-2.5 py-1 text-xs font-semibold text-[#769656]">
                 No AI
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#262421] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3">
               <BoardControls onFlip={() => setFlipped((v) => !v)} />
 
               <div className="flex flex-wrap items-center gap-2">
@@ -426,7 +426,7 @@ export default function LocalGame() {
                       type="button"
                       disabled={moves.length === 0}
                       onClick={handleUndoMove}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#161512] px-2.5 py-1.5 text-xs font-medium text-[#a8a49c] hover:text-[#eceae4] disabled:opacity-40 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Undo
@@ -434,7 +434,7 @@ export default function LocalGame() {
                     <button
                       type="button"
                       onClick={handleDrawAgreement}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#161512] px-2.5 py-1.5 text-xs font-medium text-[#a8a49c] hover:text-[#eceae4] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       <Handshake className="h-3.5 w-3.5" />
                       Draw

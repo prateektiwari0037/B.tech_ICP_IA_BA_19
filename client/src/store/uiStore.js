@@ -2,9 +2,26 @@ import { create } from 'zustand';
 
 let toastCounter = 0;
 
-export const useUiStore = create((set) => ({
+const getInitialTheme = () =>
+  typeof localStorage !== 'undefined' && localStorage.getItem('chess_arena_theme') === 'light'
+    ? 'light'
+    : 'dark';
+
+const applyTheme = (theme) => {
+  if (typeof document === 'undefined') return;
+
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.classList.remove('dark', 'light');
+  document.documentElement.classList.add(theme);
+};
+
+const initialTheme = getInitialTheme();
+applyTheme(initialTheme);
+
+export const useUiStore = create((set, get) => ({
   toasts: [],
   soundEnabled: true,
+  theme: initialTheme,
 
   addToast: ({ type = 'info', title, message, duration = 4000 }) => {
     const id = ++toastCounter;
@@ -31,4 +48,21 @@ export const useUiStore = create((set) => ({
     set((state) => ({
       soundEnabled: !state.soundEnabled,
     })),
+
+  toggleTheme: () => {
+    const theme = get().theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('chess_arena_theme', theme);
+    applyTheme(theme);
+    set({ theme });
+  },
+
+  setTheme: (theme) => {
+    if (theme !== 'dark' && theme !== 'light') {
+      throw new Error(`Unsupported theme: ${theme}`);
+    }
+
+    localStorage.setItem('chess_arena_theme', theme);
+    applyTheme(theme);
+    set({ theme });
+  },
 }));

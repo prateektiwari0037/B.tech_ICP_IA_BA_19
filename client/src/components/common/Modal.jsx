@@ -33,18 +33,18 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidth} rounded-2xl border border-white/10 bg-[#262421] p-6 shadow-2xl`}
+        className={`max-h-[calc(100dvh-2rem)] w-full ${maxWidth} overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         {title || onClose ? (
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-lg font-semibold text-[#eceae4]">{title}</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{title}</h2>
             {onClose ? (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-[#a8a49c] hover:bg-white/10 hover:text-[#eceae4] transition-colors"
+                className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover-subtle)] hover:text-[var(--text-primary)] transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>

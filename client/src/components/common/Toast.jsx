@@ -37,22 +37,22 @@ export default function ToastContainer() {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-start gap-3 rounded-xl border ${cfg.border} bg-[#262421] px-4 py-3 shadow-xl`}
+            className={`flex items-start gap-3 rounded-xl border ${cfg.border} bg-[var(--surface)] px-4 py-3 shadow-xl`}
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.iconColor}`} />
             <div className="min-w-0 flex-1">
               {toast.title ? (
-                <p className="text-sm font-semibold text-[#eceae4]">{toast.title}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{toast.title}</p>
               ) : null}
               {toast.message ? (
-                <p className="text-xs text-[#a8a49c] break-words">{toast.message}</p>
+                <p className="text-xs text-[var(--text-secondary)] break-words">{toast.message}</p>
               ) : null}
             </div>
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-1 text-[#78746c] hover:bg-white/10 hover:text-[#eceae4]"
+              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover-subtle)] hover:text-[var(--text-primary)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

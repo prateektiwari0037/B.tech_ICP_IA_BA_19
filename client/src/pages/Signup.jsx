@@ -97,19 +97,19 @@ export default function Signup() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#161512] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#262421] p-6 sm:p-8 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8 shadow-2xl">
         <div className="mb-6 text-center">
           <Link to="/" className="inline-flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#769656] text-[#EEEED2]">
               <Crown className="h-5 w-5" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-[#eceae4]">
+            <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Chess<span className="text-[#F5A524]">Arena</span>
             </span>
           </Link>
-          <h1 className="mt-4 text-xl font-semibold text-[#eceae4]">Create your account</h1>
-          <p className="mt-1 text-sm text-[#a8a49c]">
+          <h1 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">Create your account</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Track your Bullet, Blitz, and Rapid ratings with AI review.
           </p>
         </div>
@@ -127,12 +127,12 @@ export default function Signup() {
           <div>
             <label
               htmlFor="signup-username"
-              className="mb-1.5 block text-xs font-medium text-[#a8a49c]"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Username
             </label>
             <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78746c]" />
+              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 id="signup-username"
                 type="text"
@@ -143,7 +143,7 @@ export default function Signup() {
                   if (fieldErrors.username) setFieldErrors((p) => ({ ...p, username: '' }));
                 }}
                 placeholder="grandmaster_99"
-                className="w-full rounded-lg border border-white/10 bg-[#161512] py-2.5 pl-10 pr-3 text-sm text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
               />
             </div>
             {fieldErrors.username ? (
@@ -152,11 +152,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label htmlFor="signup-email" className="mb-1.5 block text-xs font-medium text-[#a8a49c]">
+            <label htmlFor="signup-email" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Email address
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78746c]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 id="signup-email"
                 type="email"
@@ -167,7 +167,7 @@ export default function Signup() {
                   if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
                 }}
                 placeholder="you@example.com"
-                className="w-full rounded-lg border border-white/10 bg-[#161512] py-2.5 pl-10 pr-3 text-sm text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
               />
             </div>
             {fieldErrors.email ? (
@@ -178,12 +178,12 @@ export default function Signup() {
           <div>
             <label
               htmlFor="signup-password"
-              className="mb-1.5 block text-xs font-medium text-[#a8a49c]"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78746c]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 id="signup-password"
                 type={showPassword ? 'text' : 'password'}
@@ -194,13 +194,13 @@ export default function Signup() {
                   if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
                 }}
                 placeholder="Minimum 8 characters"
-                className="w-full rounded-lg border border-white/10 bg-[#161512] py-2.5 pl-10 pr-10 text-sm text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 pl-10 pr-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#78746c] hover:text-[#eceae4]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -213,12 +213,12 @@ export default function Signup() {
           <div>
             <label
               htmlFor="signup-confirm"
-              className="mb-1.5 block text-xs font-medium text-[#a8a49c]"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Confirm password
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78746c]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 id="signup-confirm"
                 type={showConfirm ? 'text' : 'password'}
@@ -231,13 +231,13 @@ export default function Signup() {
                   }
                 }}
                 placeholder="Re-enter your password"
-                className="w-full rounded-lg border border-white/10 bg-[#161512] py-2.5 pl-10 pr-10 text-sm text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 pl-10 pr-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirm((v) => !v)}
                 aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#78746c] hover:text-[#eceae4]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -256,7 +256,7 @@ export default function Signup() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#a8a49c]">
+        <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
           Already have an account?{' '}
           <Link to="/login" className="font-medium text-[#F5A524] hover:underline">
             Sign in

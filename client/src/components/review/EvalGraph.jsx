@@ -41,12 +41,12 @@ export default function EvalGraph({ moves = [], currentPly = 0, onSelectPly }) {
   };
 
   return (
-    <div className="rounded-xl border border-white/8 bg-[#262421] p-4">
+    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#a8a49c]">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Evaluation Graph
         </h3>
-        <span className="text-[11px] text-[#78746c]">Click any point to jump to move</span>
+        <span className="text-[11px] text-[var(--text-muted)]">Click any point to jump to move</span>
       </div>
 
       <div className="h-44 w-full">

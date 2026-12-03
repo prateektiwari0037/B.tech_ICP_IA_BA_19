@@ -1,6 +1,30 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useGameStore } from '../store/gameStore';
+import { useUiStore } from '../store/uiStore';
 import { INITIAL_FEN } from '../utils/chessHelpers';
+
+describe('uiStore theme', () => {
+  beforeEach(() => {
+    localStorage.removeItem('chess_arena_theme');
+    useUiStore.getState().setTheme('dark');
+  });
+
+  it('toggles and persists the theme on the document', () => {
+    useUiStore.getState().toggleTheme();
+
+    expect(useUiStore.getState().theme).toBe('light');
+    expect(localStorage.getItem('chess_arena_theme')).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.classList.contains('light')).toBe(true);
+
+    useUiStore.getState().toggleTheme();
+
+    expect(useUiStore.getState().theme).toBe('dark');
+    expect(localStorage.getItem('chess_arena_theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+});
 
 describe('gameStore', () => {
   beforeEach(() => {

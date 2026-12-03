@@ -25,7 +25,7 @@ export default function ConnectionStatus({ status = 'disconnected' }) {
     <div
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#161512] px-2.5 py-1 text-xs font-medium"
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium"
     >
       <span className={`h-2 w-2 rounded-full ${config.dot}`} />
       <span className={config.text}>{config.label}</span>

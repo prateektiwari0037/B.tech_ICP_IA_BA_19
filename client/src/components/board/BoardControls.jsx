@@ -12,7 +12,7 @@ export default function BoardControls({ onFlip, className = '' }) {
         onClick={onFlip}
         aria-label="Flip board"
         title="Flip board"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#262421] px-2.5 py-1.5 text-xs font-medium text-[#a8a49c] hover:bg-[#2f2c28] hover:text-[#eceae4] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] transition-colors"
       >
         <FlipVertical2 className="h-3.5 w-3.5" />
         <span>Flip</span>
@@ -23,7 +23,7 @@ export default function BoardControls({ onFlip, className = '' }) {
         onClick={toggleSound}
         aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
         title={soundEnabled ? 'Mute sound' : 'Unmute sound'}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#262421] px-2.5 py-1.5 text-xs font-medium text-[#a8a49c] hover:bg-[#2f2c28] hover:text-[#eceae4] transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] transition-colors"
       >
         {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
         <span>{soundEnabled ? 'Sound On' : 'Muted'}</span>

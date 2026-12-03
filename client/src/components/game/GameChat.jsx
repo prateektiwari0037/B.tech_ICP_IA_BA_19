@@ -45,13 +45,13 @@ export default function GameChat({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-white/8 bg-[#262421]">
-      <div className="flex items-center justify-between border-b border-white/8 px-3.5 py-2.5">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#a8a49c]">
+    <div className="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           <MessageSquare className="h-3.5 w-3.5 text-[#F5A524]" />
           <span>Game Chat</span>
         </div>
-        {disabled ? <span className="text-[11px] text-[#78746c]">Disabled</span> : null}
+        {disabled ? <span className="text-[11px] text-[var(--text-muted)]">Disabled</span> : null}
       </div>
 
       <div
@@ -60,7 +60,7 @@ export default function GameChat({
         aria-live="polite"
       >
         {messages.length === 0 ? (
-          <p className="py-10 text-center text-[#78746c]">
+          <p className="py-10 text-center text-[var(--text-muted)]">
             {disabled ? disabledReason : 'Say hello to your opponent.'}
           </p>
         ) : (
@@ -75,15 +75,15 @@ export default function GameChat({
                 key={msg.id || idx}
                 className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
               >
-                <div className="mb-0.5 flex items-center gap-1.5 text-[10px] text-[#78746c]">
-                  <span className="font-medium text-[#a8a49c]">{senderName}</span>
+                <div className="mb-0.5 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+                  <span className="font-medium text-[var(--text-secondary)]">{senderName}</span>
                   {msg.timestamp ? <span>{formatTimeShort(msg.timestamp)}</span> : null}
                 </div>
                 <div
                   className={`max-w-[85%] rounded-xl px-3 py-1.5 break-words ${
                     isOwn
                       ? 'bg-[#769656]/35 text-[#EEEED2]'
-                      : 'bg-[#161512] text-[#eceae4] border border-white/5'
+                      : 'bg-[var(--background)] text-[var(--text-primary)] border border-white/5'
                   }`}
                 >
                   {msg.text || msg.message}
@@ -100,7 +100,7 @@ export default function GameChat({
         </p>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-white/8 p-2.5">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-[var(--border-subtle)] p-2.5">
         <input
           type="text"
           value={text}
@@ -112,7 +112,7 @@ export default function GameChat({
           }}
           placeholder={disabled ? disabledReason : 'Message opponent...'}
           aria-label="Chat message"
-          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#161512] px-3 py-1.5 text-xs text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none disabled:opacity-50"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none disabled:opacity-50"
         />
         <button
           type="submit"

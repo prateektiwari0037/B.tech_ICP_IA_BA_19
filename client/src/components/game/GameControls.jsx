@@ -20,13 +20,13 @@ export default function GameControls({
   const outgoingDrawOffer = drawOfferFrom && playerColor && drawOfferFrom === playerColor;
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-white/8 bg-[#262421] p-3.5">
+    <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3.5">
       {incomingDrawOffer ? (
         <div
           role="alert"
           className="rounded-lg border border-[#F5A524]/40 bg-[#F5A524]/10 p-3 text-xs"
         >
-          <p className="font-semibold text-[#eceae4]">Your opponent offered a draw.</p>
+          <p className="font-semibold text-[var(--text-primary)]">Your opponent offered a draw.</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -39,7 +39,7 @@ export default function GameControls({
             <button
               type="button"
               onClick={onDeclineDraw}
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded-md border border-white/15 bg-[#161512] py-1.5 font-medium text-[#eceae4] hover:bg-[#2f2c28]"
+              className="flex-1 inline-flex items-center justify-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--background)] py-1.5 font-medium text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]"
             >
               <X className="h-3.5 w-3.5" />
               Decline
@@ -55,7 +55,7 @@ export default function GameControls({
               <button
                 type="button"
                 onClick={onAbort}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-xs font-semibold text-[#eceae4] hover:border-[#F5A524]/50 transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[#F5A524]/50 transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-[#F5A524]" />
                 Abort
@@ -66,7 +66,7 @@ export default function GameControls({
                   type="button"
                   disabled={Boolean(outgoingDrawOffer)}
                   onClick={onOfferDraw}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-xs font-semibold text-[#eceae4] hover:bg-[#2f2c28] disabled:opacity-50 transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-50 transition-colors"
                 >
                   <Handshake className="h-3.5 w-3.5 text-[#F5A524]" />
                   {outgoingDrawOffer ? 'Draw Offered' : 'Offer Draw'}
@@ -87,7 +87,7 @@ export default function GameControls({
                     <button
                       type="button"
                       onClick={() => setConfirmResign(false)}
-                      className="rounded-lg border border-white/10 bg-[#161512] px-2.5 py-2 text-xs text-[#a8a49c]"
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-2 text-xs text-[var(--text-secondary)]"
                     >
                       Cancel
                     </button>
@@ -108,8 +108,8 @@ export default function GameControls({
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between pt-1 border-t border-white/8">
-        <span className="text-[11px] text-[#78746c]">Board Controls</span>
+      <div className="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+        <span className="text-[11px] text-[var(--text-muted)]">Board Controls</span>
         <BoardControls onFlip={onFlipBoard} />
       </div>
     </div>

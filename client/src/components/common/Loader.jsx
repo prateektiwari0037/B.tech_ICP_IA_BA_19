@@ -9,7 +9,7 @@ export default function Loader({ label = 'Loading...', size = 'md', className = 
     <div
       role="status"
       aria-live="polite"
-      className={`flex flex-col items-center justify-center gap-3 text-[#a8a49c] ${className}`}
+      className={`flex flex-col items-center justify-center gap-3 text-[var(--text-secondary)] ${className}`}
     >
       <div
         className={`animate-spin rounded-full border-[#F5A524]/30 border-t-[#F5A524] ${sizeMap[size] || sizeMap.md}`}

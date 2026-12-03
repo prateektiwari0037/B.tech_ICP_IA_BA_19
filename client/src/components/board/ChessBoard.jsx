@@ -159,7 +159,7 @@ export default function ChessBoard({
 
   return (
     <div className="relative w-full min-w-[300px] select-none">
-      <div className="aspect-square w-full overflow-hidden rounded-xl border border-white/10 shadow-2xl">
+      <div className="aspect-square w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] shadow-2xl">
         <Chessboard options={options} />
       </div>
 

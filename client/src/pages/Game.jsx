@@ -405,16 +405,16 @@ export default function Game() {
         {/* Right Panel: Metadata, Controls, Moves, Chat */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-3.5">
           {/* Room Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#262421] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3">
             <div>
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#eceae4]">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                 <span>{rated ? 'Rated' : 'Casual'}</span>
-                <span className="text-[#78746c]">&bull;</span>
+                <span className="text-[var(--text-muted)]">&bull;</span>
                 <span className="font-mono-tabular text-[#F5A524]">
                   {formatTimeControl(timeControl)}
                 </span>
               </div>
-              <p className="text-xs capitalize text-[#a8a49c]">Status: {status}</p>
+              <p className="text-xs capitalize text-[var(--text-secondary)]">Status: {status}</p>
             </div>
             <ConnectionStatus status={connectionStatus} />
           </div>
@@ -447,7 +447,7 @@ export default function Game() {
           />
 
           {/* Result / Report shortcut */}
-          <div className="flex items-center justify-between px-1 text-xs text-[#78746c]">
+          <div className="flex items-center justify-between px-1 text-xs text-[var(--text-muted)]">
             {status === 'finished' || status === 'aborted' ? (
               <button
                 type="button"
@@ -465,7 +465,7 @@ export default function Game() {
               <button
                 type="button"
                 onClick={handleReportOpponent}
-                className="inline-flex items-center gap-1 text-[#78746c] hover:text-[#E5484D] transition-colors"
+                className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[#E5484D] transition-colors"
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
                 Report

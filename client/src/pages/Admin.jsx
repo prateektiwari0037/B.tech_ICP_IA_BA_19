@@ -127,14 +127,14 @@ export default function Admin() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-[#262421] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5484D]/15 text-[#E5484D]">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#eceae4]">Admin Moderation Dashboard</h1>
-              <p className="text-xs text-[#a8a49c]">
+              <h1 className="text-xl font-bold text-[var(--text-primary)]">Admin Moderation Dashboard</h1>
+              <p className="text-xs text-[var(--text-secondary)]">
                 Real-time telemetry, player moderation, and game integrity tools
               </p>
             </div>
@@ -151,30 +151,30 @@ export default function Admin() {
           <>
             {/* KPI Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Users className="h-4 w-4 text-[#46a758]" />
                   <span>Online Users</span>
                 </div>
-                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[var(--text-primary)]">
                   {stats?.onlineUsers ?? '—'}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Activity className="h-4 w-4 text-[#F5A524]" />
                   <span>Live Games</span>
                 </div>
-                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[var(--text-primary)]">
                   {stats?.liveGames ?? '—'}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
-                <div className="flex items-center gap-2 text-xs text-[#a8a49c]">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Gamepad2 className="h-4 w-4 text-[#F5A524]" />
                   <span>Games Played Today</span>
                 </div>
-                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[#eceae4]">
+                <p className="font-mono-tabular mt-2 text-3xl font-bold text-[var(--text-primary)]">
                   {stats?.gamesToday ?? stats?.gamesPlayedToday ?? '—'}
                 </p>
               </div>
@@ -182,8 +182,8 @@ export default function Admin() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Reports Queue */}
-              <section className="lg:col-span-5 rounded-2xl border border-white/8 bg-[#262421] p-5 space-y-4">
-                <h2 className="text-base font-semibold text-[#eceae4]">
+              <section className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-4">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
                   Reports Queue ({reports.length})
                 </h2>
 
@@ -201,17 +201,17 @@ export default function Admin() {
                       return (
                         <div
                           key={repId}
-                          className="rounded-xl border border-white/8 bg-[#161512] p-3.5 text-xs space-y-2"
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)] p-3.5 text-xs space-y-2"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-[#eceae4]">
+                            <span className="font-semibold text-[var(--text-primary)]">
                               Target: {rep.reportedUser?.username || rep.reportedUsername || 'User'}
                             </span>
-                            <span className="text-[#78746c]">
+                            <span className="text-[var(--text-muted)]">
                               {formatRelativeDate(rep.createdAt)}
                             </span>
                           </div>
-                          <p className="text-[#a8a49c]">{rep.reason || 'Misconduct report'}</p>
+                          <p className="text-[var(--text-secondary)]">{rep.reason || 'Misconduct report'}</p>
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             <button
                               type="button"
@@ -225,7 +225,7 @@ export default function Admin() {
                               type="button"
                               disabled={actionBusy}
                               onClick={() => handleResolveReport(repId, 'dismissed')}
-                              className="rounded-md border border-white/10 px-2.5 py-1 text-[#a8a49c] hover:text-[#eceae4]"
+                              className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                             >
                               Dismiss
                             </button>
@@ -249,9 +249,9 @@ export default function Admin() {
                 {/* Void Game Form */}
                 <form
                   onSubmit={handleVoidGame}
-                  className="border-t border-white/8 pt-4 space-y-2.5"
+                  className="border-t border-[var(--border-subtle)] pt-4 space-y-2.5"
                 >
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#a8a49c]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Void Game by ID
                   </h3>
                   <input
@@ -260,7 +260,7 @@ export default function Admin() {
                     onChange={(e) => setVoidGameId(e.target.value)}
                     placeholder="Enter Game ID"
                     aria-label="Game ID to void"
-                    className="w-full rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-xs text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
                   />
                   <input
                     type="text"
@@ -268,7 +268,7 @@ export default function Admin() {
                     onChange={(e) => setVoidReason(e.target.value)}
                     placeholder="Reason (optional)"
                     aria-label="Reason for voiding game"
-                    className="w-full rounded-lg border border-white/10 bg-[#161512] px-3 py-2 text-xs text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -282,19 +282,19 @@ export default function Admin() {
               </section>
 
               {/* Users Table */}
-              <section className="lg:col-span-7 rounded-2xl border border-white/8 bg-[#262421] p-5 space-y-4">
+              <section className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-base font-semibold text-[#eceae4]">Users Management</h2>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">Users Management</h2>
                   <form onSubmit={handleSearchUsers} className="flex items-center gap-2">
                     <div className="relative">
-                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78746c]" />
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                       <input
                         type="search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search username or email"
                         aria-label="Search users"
-                        className="rounded-lg border border-white/10 bg-[#161512] py-1.5 pl-8 pr-3 text-xs text-[#eceae4] placeholder:text-[#78746c] focus:border-[#F5A524] focus:outline-none"
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#F5A524] focus:outline-none"
                       />
                     </div>
                     <button
@@ -316,7 +316,7 @@ export default function Admin() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/8 text-[11px] uppercase text-[#78746c]">
+                        <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase text-[var(--text-muted)]">
                           <th className="py-2.5 pr-3">Username</th>
                           <th className="py-2.5 pr-3">Role</th>
                           <th className="py-2.5 pr-3">Status</th>
@@ -330,10 +330,10 @@ export default function Admin() {
                           return (
                             <tr key={uid} className="hover:bg-white/[0.02]">
                               <td className="py-2.5 pr-3">
-                                <p className="font-semibold text-[#eceae4]">{u.username}</p>
-                                <p className="text-[11px] text-[#78746c]">{u.email}</p>
+                                <p className="font-semibold text-[var(--text-primary)]">{u.username}</p>
+                                <p className="text-[11px] text-[var(--text-muted)]">{u.email}</p>
                               </td>
-                              <td className="py-2.5 pr-3 capitalize text-[#a8a49c]">
+                              <td className="py-2.5 pr-3 capitalize text-[var(--text-secondary)]">
                                 {u.role || 'user'}
                               </td>
                               <td className="py-2.5 pr-3">
@@ -354,7 +354,7 @@ export default function Admin() {
                                   onClick={() => handleToggleBan(u)}
                                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold disabled:opacity-40 ${
                                     isBanned
-                                      ? 'border border-white/15 bg-[#161512] text-[#eceae4]'
+                                      ? 'border border-[var(--border-subtle)] bg-[var(--background)] text-[var(--text-primary)]'
                                       : 'bg-[#E5484D]/15 text-[#E5484D] hover:bg-[#E5484D]/25'
                                   }`}
                                 >
