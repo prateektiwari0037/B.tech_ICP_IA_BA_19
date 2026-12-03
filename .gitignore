@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example committed, never real secrets)
+.env
+.env.*
+!.env.example
+
+# Build & test artifacts
+dist/
+build/
+coverage/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
