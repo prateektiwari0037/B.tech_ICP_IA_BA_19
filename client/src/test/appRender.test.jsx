@@ -78,7 +78,7 @@ describe('Page rendering smoke tests', () => {
 
     expect(screen.getByText('Welcome back, grandmaster')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Play a quick match/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Play Online/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Challenge a Friend/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Play vs AI/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Play with Local Friend/i }).length).toBeGreaterThanOrEqual(1);
     expect(
@@ -87,7 +87,7 @@ describe('Page rendering smoke tests', () => {
     expect(screen.getByRole('heading', { name: 'Find your next challenge' })).toBeInTheDocument();
 
     for (const btn of [
-      screen.getByRole('button', { name: /Play Online/i }),
+      screen.getByRole('button', { name: /Challenge a Friend/i }),
       screen.getByRole('button', { name: /Play vs AI/i }),
       screen.getAllByRole('button', { name: /Play with Local Friend/i })[0],
     ]) {

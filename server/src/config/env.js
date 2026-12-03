@@ -15,7 +15,7 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   aiProvider: (process.env.AI_PROVIDER || 'groq').toLowerCase(),
   aiApiKey: process.env.GROQ_API_KEY || process.env.AI_API_KEY || '',
-  aiModel: process.env.AI_MODEL || 'llama-3.3-70b-versatile',
+  aiModel: process.env.AI_MODEL || 'openai/gpt-oss-20b',
   analysisDepth: parseNumber(process.env.ANALYSIS_DEPTH, 10),
   challengeTtlMs: parseNumber(process.env.CHALLENGE_TTL_MS, 24 * 60 * 60 * 1000),
   eloK: parseNumber(process.env.ELO_K, 32),

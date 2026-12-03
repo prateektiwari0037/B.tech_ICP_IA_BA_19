@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import GameChat from '../components/game/GameChat';
 import CoachPanel from '../components/review/CoachPanel';
 import Challenge from '../pages/Challenge';
+import ChallengeFriend from '../pages/ChallengeFriend';
 import Learn from '../pages/Learn';
 import { CHESS_LESSONS } from '../data/chessLessons';
 import { analysisApi } from '../services/analysis.api';
@@ -187,5 +188,26 @@ describe('P1 UI Components & Store Fixes', () => {
       await screen.findByText(/Develop your knight to f3 to control central squares and prepare castling\./i)
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Show move Nf3 on board/i })).toBeInTheDocument();
+  });
+
+  it('renders dedicated ChallengeFriend page with time control, colour, rated toggle, and link generator', () => {
+    useAuthStore.setState({
+      user: { id: 'u1', username: 'riya', role: 'user' },
+      isAuthenticated: true,
+      isInitialized: true,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/challenge']}>
+        <Routes>
+          <Route path="/challenge" element={<ChallengeFriend />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByLabelText(/Time Control/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Your Colour/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Rated game/i)).toBeChecked();
+    expect(screen.getByRole('button', { name: /Generate Challenge Link/i })).toBeInTheDocument();
   });
 });

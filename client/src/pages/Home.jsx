@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Modal from '../components/common/Modal';
-import ChallengeFriendCard from '../components/lobby/ChallengeFriendCard';
 import LiveGames from '../components/lobby/LiveGames';
 import MatchmakingPanel from '../components/lobby/MatchmakingPanel';
 import EmptyState from '../components/common/EmptyState';
@@ -70,6 +69,12 @@ const INTRO_COPY = {
     guestTitle: 'Preparing local friend board…',
     authBody: 'Pass & play with a friend on one device — no AI interference.',
     guestBody: 'Pass & play with a friend on one device — no AI interference.',
+  },
+  friend: {
+    authTitle: 'Inviting a friend to play…',
+    guestTitle: 'Inviting a friend to play…',
+    authBody: 'Choose your time control and share a private challenge link.',
+    guestBody: 'Sign in after the board is set to send a friend challenge link.',
   },
 };
 
@@ -292,8 +297,10 @@ export default function Home() {
     launchWithIntro('quick', () => handleJoinQueue('3+2', true));
   };
 
-  const handlePlayOnline = () => {
-    launchWithIntro('online', () => handleJoinQueue('3+2', true));
+  const handleChallengeFriend = () => {
+    launchWithIntro('friend', () => {
+      navigate('/challenge');
+    });
   };
 
   const handlePlayAi = () => {
@@ -392,11 +399,11 @@ export default function Home() {
                 ) : (
                   <button
                     type="button"
-                    onClick={handlePlayOnline}
+                    onClick={handleChallengeFriend}
                     className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
                   >
                     <Swords className="h-4 w-4" />
-                    Play Online
+                    Challenge a Friend
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 )}
@@ -672,11 +679,29 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="landing-enter landing-delay-2 landing-card">
-                <ChallengeFriendCard
-                  isAuthenticated={isAuthenticated}
-                  onRequireAuth={handleRequireAuth}
-                />
+              <div id="challenge-friend" className="landing-enter landing-delay-2 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                      Challenge a Friend
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      Generate a private invite link with your preferred time control and colour.
+                    </p>
+                  </div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#769656]/20 text-[#769656]">
+                    <Swords className="h-5 w-5" />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleChallengeFriend}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#F5A524]/50 hover:bg-[var(--surface-elevated)]"
+                >
+                  Open Friend Challenge
+                  <ArrowRight className="h-4 w-4" />
+                </button>
               </div>
 
               <div className="landing-enter landing-delay-3 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">

@@ -108,10 +108,11 @@ export function buildEngineFallbackExplanation(facts) {
 }
 
 const DEFAULT_GROQ_MODELS = [
+  'openai/gpt-oss-20b',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3.8-27b',
   'llama-3.3-70b-versatile',
   'llama-3.1-8b-instant',
-  'openai/gpt-oss-20b',
-  'qwen/qwen3-32b',
 ];
 
 const DEFAULT_GEMINI_MODELS = [
@@ -206,7 +207,7 @@ async function requestStructuredLlmJson({
               body: JSON.stringify({
                 model: candidateModel,
                 temperature: 0.25,
-                max_tokens: 600,
+                max_tokens: 1200,
                 response_format: { type: 'json_object' },
                 messages: [
                   { role: 'system', content: systemPrompt },
