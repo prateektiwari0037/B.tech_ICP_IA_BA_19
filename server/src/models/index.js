@@ -9,3 +9,6 @@ export {
 } from './Game.js';
 export { Chat } from './Chat.js';
 export { RatingHistory } from './RatingHistory.js';
+export { Challenge } from './Challenge.js';
+export { Report } from './Report.js';
+export { Analysis } from './Analysis.js';

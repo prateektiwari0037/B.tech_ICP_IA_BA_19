@@ -47,7 +47,7 @@ const moveSchema = new mongoose.Schema(
 );
 
 function isValidSeat(value) {
-  return value === 'AI' || mongoose.isValidObjectId(value);
+  return value === null || value === 'AI' || mongoose.isValidObjectId(value);
 }
 
 /**
@@ -57,18 +57,18 @@ const gameSchema = new mongoose.Schema(
   {
     white: {
       type: mongoose.Schema.Types.Mixed,
-      required: true,
+      default: null,
       validate: {
         validator: isValidSeat,
-        message: 'white must be a valid user ObjectId or "AI"',
+        message: 'white must be a valid user ObjectId, "AI", or null',
       },
     },
     black: {
       type: mongoose.Schema.Types.Mixed,
-      required: true,
+      default: null,
       validate: {
         validator: isValidSeat,
-        message: 'black must be a valid user ObjectId or "AI"',
+        message: 'black must be a valid user ObjectId, "AI", or null',
       },
     },
     aiLevel: {
