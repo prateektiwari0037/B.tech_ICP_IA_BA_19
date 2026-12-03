@@ -251,6 +251,29 @@ export default function Home() {
           </div>
 
           <div className="space-y-6">
+            {/* Play 2 Players (Pass & Play, No AI) Card */}
+            <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-semibold text-[#eceae4]">2 Players (No AI)</h3>
+                  <p className="mt-0.5 text-xs text-[#a8a49c]">
+                    Pass &amp; Play on one device with optional clocks — no AI or engine analysis.
+                  </p>
+                </div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#769656]/25 text-[#9fc478]">
+                  <Users className="h-5 w-5" />
+                </div>
+              </div>
+
+              <Link
+                to="/local"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#161512] py-2.5 text-sm font-semibold text-[#eceae4] hover:border-[#769656] hover:text-[#9fc478] transition-colors"
+              >
+                Play 2 Players Locally
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
             {/* Play vs AI Card */}
             <div className="rounded-2xl border border-white/8 bg-[#262421] p-5">
               <div className="flex items-start justify-between gap-3">

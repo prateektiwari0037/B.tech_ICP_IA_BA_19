@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Bot, Home, ShieldAlert, Trophy, User } from 'lucide-react';
+import { Bot, Home, ShieldAlert, Trophy, User, Users } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
 export default function Sidebar() {
@@ -8,6 +8,7 @@ export default function Sidebar() {
 
   const items = [
     { to: '/', label: 'Play', icon: Home, end: true },
+    { to: '/local', label: '2 Players', icon: Users },
     { to: '/ai', label: 'vs AI', icon: Bot },
     { to: '/leaderboard', label: 'Ranks', icon: Trophy },
     ...(isAuthenticated && user?.username

@@ -10,6 +10,7 @@ import {
   Swords,
   Trophy,
   User,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -35,6 +36,7 @@ export default function Navbar() {
 
   const navItems = [
     { to: '/', label: 'Home', icon: Home, end: true },
+    { to: '/local', label: '2 Players', icon: Users },
     { to: '/ai', label: 'Play AI', icon: Bot },
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
     ...(isAuthenticated && user?.username

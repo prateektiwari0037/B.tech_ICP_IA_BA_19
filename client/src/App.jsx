@@ -6,6 +6,7 @@ import Admin from './pages/Admin';
 import Game from './pages/Game';
 import Home from './pages/Home';
 import Leaderboard from './pages/Leaderboard';
+import LocalGame from './pages/LocalGame';
 import Login from './pages/Login';
 import PlayAI from './pages/PlayAI';
 import Profile from './pages/Profile';
@@ -59,6 +60,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/local" element={<LocalGame />} />
           <Route path="/review/:gameId" element={<Review />} />
           <Route path="/watch/:id" element={<Watch />} />
           <Route path="/u/:username" element={<Profile />} />
