@@ -33,7 +33,7 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidth} rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-2xl`}
+        className={`max-h-[calc(100dvh-2rem)] w-full ${maxWidth} overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         {title || onClose ? (

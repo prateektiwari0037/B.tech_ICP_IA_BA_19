@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '../pages/Home';
@@ -77,6 +77,15 @@ describe('Page rendering smoke tests', () => {
     );
 
     expect(screen.getByText('Welcome back, grandmaster')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play a quick match/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Decorative chessboard showing a tense opening position' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Find your next challenge' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Play a quick match/i }));
+    expect(screen.getByRole('dialog', { name: 'A great game starts here' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'A great game starts here' })).not.toBeInTheDocument();
     expect(screen.getByText('1450')).toBeInTheDocument();
     expect(screen.getAllByText('1520').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('1610')).toBeInTheDocument();
