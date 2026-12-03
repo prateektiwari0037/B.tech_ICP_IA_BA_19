@@ -1,0 +1,31 @@
+export const SOCKET_EVENTS = {
+  // Outgoing
+  QUEUE_JOIN: 'queue:join',
+  QUEUE_LEAVE: 'queue:leave',
+  GAME_JOIN: 'game:join',
+  GAME_LEAVE: 'game:leave',
+  GAME_MOVE: 'game:move',
+  GAME_RESIGN: 'game:resign',
+  GAME_DRAW_OFFER: 'game:draw-offer',
+  GAME_DRAW_ACCEPT: 'game:draw-accept',
+  GAME_DRAW_DECLINE: 'game:draw-decline',
+  GAME_ABORT: 'game:abort',
+  GAME_REMATCH: 'game:rematch',
+  GAME_SPECTATE: 'game:spectate',
+  GAME_SPECTATE_LEAVE: 'game:spectate-leave',
+  CHAT_MESSAGE: 'chat:message',
+
+  // Incoming
+  GAME_STATE: 'game:state',
+  GAME_MOVED: 'game:moved',
+  GAME_ERROR: 'game:error',
+  GAME_OVER: 'game:over',
+  MATCH_FOUND: 'match:found',
+  OPPONENT_STATUS: 'opponent:status',
+  DRAW_OFFERED: 'game:draw-offered',
+  DRAW_DECLINED: 'game:draw-declined',
+  REMATCH_OFFERED: 'game:rematch-offered',
+  REMATCH_ACCEPTED: 'game:rematch-accepted',
+  SPECTATOR_COUNT: 'spectator:count',
+  ONLINE_COUNT: 'lobby:online-count',
+};
