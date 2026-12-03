@@ -1,4 +1,4 @@
-# Online Chess Arena — Real-Time Backend Server (Member 1)
+# Online Chess Arena — Real-Time Backend Server 
 
 Server-authoritative multiplayer chess engine built with Node.js, Express, Socket.io, Mongoose, and `chess.js`.
 
