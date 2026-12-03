@@ -38,15 +38,32 @@ export function resolveTimeoutResult(fen, timedOutColor) {
 }
 
 function formatGameOverPayload(game, serverTs = new Date()) {
+  const winner =
+    game.result === GAME_RESULTS.WHITE_WIN
+      ? 'white'
+      : game.result === GAME_RESULTS.BLACK_WIN
+        ? 'black'
+        : game.result === GAME_RESULTS.DRAW
+          ? 'draw'
+          : null;
+
   return {
     gameId: String(game._id),
     result: game.result ?? null,
     endReason: game.endReason ?? null,
+    reason: game.endReason ?? null,
+    winner,
+    score: game.result ?? null,
     status: game.status,
     ratingDelta: game.ratingDelta ?? null,
+    ratingChanges: game.ratingDelta
+      ? { white: game.ratingDelta.w, black: game.ratingDelta.b }
+      : null,
     clocks: {
       w: game.clocks?.wMs ?? 0,
       b: game.clocks?.bMs ?? 0,
+      whiteMs: game.clocks?.wMs ?? 0,
+      blackMs: game.clocks?.bMs ?? 0,
     },
     serverTs: serverTs.toISOString(),
   };
@@ -262,11 +279,21 @@ export async function applyMove(
         clocks: {
           w: clockUpdate.wMs,
           b: clockUpdate.bMs,
+          whiteMs: clockUpdate.wMs,
+          blackMs: clockUpdate.bMs,
+        },
+        move: {
+          ply: expectedMoveNo,
+          san: moveData.san,
+          uci: moveData.uci,
+          from: moveData.uci.slice(0, 2),
+          to: moveData.uci.slice(2, 4),
         },
         turn: moveData.nextTurn,
         moveNo: expectedMoveNo,
         by: playerColor,
         serverTs: serverNow.toISOString(),
+        serverTime: serverNow.getTime(),
       },
       gameOver: gameOverPayload,
     };
@@ -291,7 +318,24 @@ export async function joinPlayerGame(
       throw new GameError(ERROR_CODES.GAME_NOT_FOUND, 'Game not found.');
     }
 
-    const playerColor = getPlayerColor(game, userId);
+    let playerColor = getPlayerColor(game, userId);
+    const setFields = {};
+
+    // Allow a second player opening a CHALLENGE invite link (/game/:id) to claim the open seat.
+    if (
+      !playerColor &&
+      game.mode === 'CHALLENGE' &&
+      game.status === GAME_STATUSES.WAITING
+    ) {
+      if (!game.white) {
+        playerColor = 'w';
+        setFields.white = userId;
+      } else if (!game.black) {
+        playerColor = 'b';
+        setFields.black = userId;
+      }
+    }
+
     if (!playerColor) {
       throw new GameError(
         ERROR_CODES.NOT_A_PLAYER,
@@ -300,10 +344,8 @@ export async function joinPlayerGame(
     }
 
     const wasDisconnected = Boolean(game.disconnectedAt?.[playerColor]);
-    const setFields = {
-      [`joinedPlayers.${playerColor}`]: true,
-      [`disconnectedAt.${playerColor}`]: null,
-    };
+    setFields[`joinedPlayers.${playerColor}`] = true;
+    setFields[`disconnectedAt.${playerColor}`] = null;
 
     const otherColor = getOpponentColor(playerColor);
     const otherSeatIsAi =
@@ -464,6 +506,36 @@ export async function offerDraw(
       by: color,
       at: serverNow.toISOString(),
     };
+  });
+}
+
+export async function declineDraw(
+  gameId,
+  userId,
+  { GameModel = Game } = {}
+) {
+  assertValidGameId(gameId);
+
+  return withGameLock(gameId, async () => {
+    const game = await GameModel.findById(gameId);
+    if (!game) {
+      throw new GameError(ERROR_CODES.GAME_NOT_FOUND, 'Game not found.');
+    }
+    if (game.status !== GAME_STATUSES.ACTIVE) {
+      throw new GameError(ERROR_CODES.GAME_OVER, 'Game is not active.');
+    }
+
+    const color = getPlayerColor(game, userId);
+    if (!color) {
+      throw new GameError(ERROR_CODES.NOT_A_PLAYER, 'You are not a player in this game.');
+    }
+
+    await GameModel.findOneAndUpdate(
+      { _id: game._id, status: GAME_STATUSES.ACTIVE },
+      { $set: { drawOffer: { by: null, at: null } } }
+    );
+
+    return { gameId: String(game._id), by: color };
   });
 }
 

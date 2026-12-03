@@ -4,6 +4,7 @@ import {
   acceptDraw,
   applyMove,
   claimDisconnectWin,
+  declineDraw,
   joinPlayerGame,
   markPlayerDisconnected,
   offerDraw,
@@ -51,6 +52,7 @@ export function registerGameHandlers({
     markPlayerDisconnected,
     resignGame,
     offerDraw,
+    declineDraw,
     acceptDraw,
     abortGame,
     claimDisconnectWin,
@@ -160,7 +162,52 @@ export function registerGameHandlers({
       const { gameId } = parsePayload(gameIdSchema, rawPayload);
 
       const offer = await gameService.offerDraw(gameId, userId, modelOpts);
-      socket.to(gameRoom(gameId)).emit('game:draw-offer', offer);
+      const room = gameRoom(gameId);
+      socket.to(room).emit('game:draw-offer', offer);
+      socket.to(room).emit('game:draw-offered', {
+        gameId: offer.gameId,
+        by: offer.by === 'w' ? 'white' : 'black',
+        at: offer.at,
+      });
+    } catch (error) {
+      emitSocketError(socket, error);
+    }
+  });
+
+  socket.on('game:draw-decline', async (rawPayload) => {
+    try {
+      rateLimiter.enforceRateLimit(socket, 'game:draw-offer');
+      const userId = getAuthUserId();
+      const { gameId } = parsePayload(gameIdSchema, rawPayload);
+
+      const res = await gameService.declineDraw(gameId, userId, modelOpts);
+      socket.to(gameRoom(gameId)).emit('game:draw-declined', res);
+    } catch (error) {
+      emitSocketError(socket, error);
+    }
+  });
+
+  socket.on('game:leave', async (rawPayload) => {
+    try {
+      const userId = getAuthUserId();
+      const { gameId } = parsePayload(gameIdSchema, rawPayload);
+      const presence = roomManager.unregisterPlayerSocket(gameId, userId, socket.id);
+      await socket.leave(gameRoom(gameId));
+      if (presence.remainingSocketsForUserInGame === 0) {
+        const markResult = await gameService.markPlayerDisconnected(
+          gameId,
+          userId,
+          modelOpts
+        );
+        if (markResult) {
+          socket.to(gameRoom(gameId)).emit('opponent:status', {
+            gameId: String(gameId),
+            connected: false,
+            since: markResult.since.toISOString(),
+            userId: String(userId),
+          });
+        }
+      }
     } catch (error) {
       emitSocketError(socket, error);
     }

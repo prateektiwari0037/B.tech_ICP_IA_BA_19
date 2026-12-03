@@ -29,7 +29,7 @@ export function registerSpectatorHandlers({
     ...(UserModel ? { UserModel } : {}),
     ...(ChatModel ? { ChatModel } : {}),
   };
-  socket.on('spectate:join', async (rawPayload) => {
+  const handleSpectateJoin = async (rawPayload) => {
     try {
       rateLimiter.enforceRateLimit(socket, 'spectate:join');
       const parsed = spectateSchema.safeParse(rawPayload);
@@ -69,6 +69,7 @@ export function registerSpectatorHandlers({
         io.to(gameRoom(gameId)).emit('spectator:count', {
           gameId: String(gameId),
           viewerCount,
+          count: viewerCount,
         });
         return;
       }
@@ -82,9 +83,9 @@ export function registerSpectatorHandlers({
     } catch (error) {
       emitSocketError(socket, error);
     }
-  });
+  };
 
-  socket.on('spectate:leave', async (rawPayload) => {
+  const handleSpectateLeave = async (rawPayload) => {
     try {
       rateLimiter.enforceRateLimit(socket, 'spectate:leave');
       const parsed = spectateSchema.safeParse(rawPayload);
@@ -102,9 +103,15 @@ export function registerSpectatorHandlers({
       io.to(gameRoom(gameId)).emit('spectator:count', {
         gameId: String(gameId),
         viewerCount,
+        count: viewerCount,
       });
     } catch (error) {
       emitSocketError(socket, error);
     }
-  });
+  };
+
+  socket.on('spectate:join', handleSpectateJoin);
+  socket.on('game:spectate', handleSpectateJoin);
+  socket.on('spectate:leave', handleSpectateLeave);
+  socket.on('game:spectate-leave', handleSpectateLeave);
 }

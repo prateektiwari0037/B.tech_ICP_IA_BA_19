@@ -129,9 +129,11 @@ export function registerChatHandlers({
         gameId: String(gameId),
         id: savedMessage._id ? String(savedMessage._id) : undefined,
         userId: String(userId),
+        senderId: String(userId),
         username: entry.username,
         text: sanitizedText,
         at: now.toISOString(),
+        timestamp: now.toISOString(),
       });
     } catch (error) {
       emitSocketError(socket, error);

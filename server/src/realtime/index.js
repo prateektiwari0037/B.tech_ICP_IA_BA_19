@@ -41,11 +41,15 @@ export function initSocketServer(
   const roomManager = createRoomManager();
   io.use(createSocketAuthMiddleware(authOptions));
 
+  const getOnlineCount = () => io.engine.clientsCount || 0;
+
   io.on('connection', (socket) => {
     const userId = socket.data?.userId;
     if (userId) {
       socket.join(userRoom(userId));
     }
+
+    io.emit('lobby:online-count', { count: getOnlineCount() });
 
     socket.on('error', (err) => {
       emitSocketError(socket, err);
@@ -126,6 +130,7 @@ export function initSocketServer(
           io.to(gameRoom(specLeave.gameId)).emit('spectator:count', {
             gameId: specLeave.gameId,
             viewerCount: specLeave.viewerCount,
+            count: specLeave.viewerCount,
           });
         }
 
@@ -136,6 +141,8 @@ export function initSocketServer(
             await matchmakingService.leaveQueue({ userId });
           }
         }
+
+        io.emit('lobby:online-count', { count: getOnlineCount() });
       } catch (err) {
         console.error('[Socket disconnect cleanup error]', err);
       }
@@ -157,6 +164,7 @@ export function initSocketServer(
     io,
     roomManager,
     ticker,
+    getOnlineCount,
     async close() {
       if (ticker) ticker.stop();
       await new Promise((resolve) => io.close(resolve));

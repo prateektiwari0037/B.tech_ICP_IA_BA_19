@@ -62,11 +62,41 @@ export function buildGameStateSnapshot(
       ? chatDoc.messages.map((msg) => ({
           id: msg._id ? String(msg._id) : undefined,
           userId: String(msg.userId),
+          senderId: String(msg.userId),
           username: msg.username || '',
           text: msg.text,
           at: msg.at ? new Date(msg.at).toISOString() : null,
+          timestamp: msg.at ? new Date(msg.at).toISOString() : null,
         }))
       : [];
+
+  const clocksSnapshot = getClockSnapshot(game, now);
+  const whiteSummary = formatPlayerSummary(
+    game.white,
+    whiteUser,
+    category,
+    game.disconnectedAt?.w,
+    game.aiLevel
+  );
+  const blackSummary = formatPlayerSummary(
+    game.black,
+    blackUser,
+    category,
+    game.disconnectedAt?.b,
+    game.aiLevel
+  );
+  const drawOffer =
+    !isSpectator && game.drawOffer?.by
+      ? {
+          by: game.drawOffer.by,
+          at: game.drawOffer.at ? new Date(game.drawOffer.at).toISOString() : null,
+        }
+      : null;
+  const drawOfferFrom =
+    drawOffer?.by === 'w' ? 'white' : drawOffer?.by === 'b' ? 'black' : null;
+  const serverDate = now instanceof Date ? now : new Date(now);
+  const clockRunning =
+    game.status === 'ACTIVE' && Boolean(game.clocks?.lastMoveAt);
 
   return {
     gameId: String(game._id),
@@ -77,22 +107,10 @@ export function buildGameStateSnapshot(
     fen: game.fen,
     turn: game.turn,
     moves,
-    clocks: getClockSnapshot(game, now),
+    clocks: clocksSnapshot,
     players: {
-      w: formatPlayerSummary(
-        game.white,
-        whiteUser,
-        category,
-        game.disconnectedAt?.w,
-        game.aiLevel
-      ),
-      b: formatPlayerSummary(
-        game.black,
-        blackUser,
-        category,
-        game.disconnectedAt?.b,
-        game.aiLevel
-      ),
+      w: whiteSummary,
+      b: blackSummary,
     },
     timeControl: {
       baseMs: game.timeControl?.baseMs,
@@ -103,19 +121,45 @@ export function buildGameStateSnapshot(
     endReason: game.endReason ?? null,
     ratingBefore: game.ratingBefore ?? null,
     ratingDelta: game.ratingDelta ?? null,
-    drawOffer:
-      !isSpectator && game.drawOffer?.by
-        ? {
-            by: game.drawOffer.by,
-            at: game.drawOffer.at ? new Date(game.drawOffer.at).toISOString() : null,
-          }
-        : null,
+    drawOffer,
     chat: chatMessages,
     chatDisabled: Boolean(chatDoc?.disabled),
     moveNo: moves.length,
     nextMoveNo: moves.length + 1,
     viewerCount,
-    serverTs: (now instanceof Date ? now : new Date(now)).toISOString(),
+    serverTs: serverDate.toISOString(),
+    serverTime: serverDate.getTime(),
+    // Client-compatible normalized view (`gameStore.js` reads `payload.game || payload`)
+    game: {
+      id: String(game._id),
+      fen: game.fen,
+      turn: game.turn,
+      moveNo: moves.length,
+      timeControl: {
+        baseMs: game.timeControl?.baseMs,
+        incMs: game.timeControl?.incMs,
+        category,
+      },
+      rated: Boolean(game.rated),
+      status: String(game.status || 'ACTIVE').toLowerCase(),
+      players: {
+        white: whiteSummary,
+        black: blackSummary,
+      },
+      moves,
+      clocks: {
+        whiteMs: clocksSnapshot.w,
+        blackMs: clocksSnapshot.b,
+        w: clocksSnapshot.w,
+        b: clocksSnapshot.b,
+        running: clockRunning,
+      },
+      result: game.result ?? null,
+      endReason: game.endReason ?? null,
+      drawOfferFrom,
+      chatMessages,
+      spectatorCount: viewerCount,
+    },
   };
 }
 
