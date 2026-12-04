@@ -1,31 +1,54 @@
-# Online Chess Arena (AI-Based)
+# Online Chess Arena
 
-A full-stack real-time multiplayer chess platform with **Stockfish 19 Lite WASM** analysis, **Groq-powered AI Chess Coach & Academy**, server-authoritative clocks, live game spectating, friend challenges, local pass-and-play, in-game chat, and a role-protected Admin Dashboard.
+A full-stack real-time multiplayer chess platform featuring server-authoritative clocks, **Stockfish 19 Lite WASM** game analysis, an **AI Chess Coach & Academy**, Elo-rated leaderboards, friend challenges, live spectating, local pass-and-play, and a role-protected Admin Dashboard.
 
 ---
 
-## Key Features
+## Table of Contents
 
-- **Real-Time Multiplayer & Matchmaking**: Quick matchmaking across Bullet (`1+0`), Blitz (`3+2`, `5+0`), and Rapid (`10+0`) time controls (Rated & Casual) via Socket.io, with server-authoritative clocks, draw offers, resignations, abort windows, disconnect recovery, and Elo rating updates.
-- **Play vs Stockfish AI (`/ai`)**: Practice against **Stockfish 19 Lite WASM** running in a dedicated browser Web Worker across 8 difficulty levels (Skill Level 1–20), persisted in MongoDB for post-game review.
-- **2 Players Local Pass & Play (`/local`)**: Play over-the-board with a friend on one device with optional time controls and zero AI or engine interference.
-- **Challenge a Friend (`/challenge` & `/challenge/:code`)**: Create shareable invite links with custom time control, colour preference (`White`, `Black`, `Random`), and Rated/Casual mode, with automatic redirect on acceptance and duplicate/self-challenge/expiry guards.
-- **Live Game Spectating (`/watch/:id`)**: Watch active multiplayer games in real time with synced board, move list, clocks, spectator count, and backend-enforced read-only permissions.
-- **In-Game Chat**: Real-time Socket.io room chat persisted in MongoDB with XSS sanitization, profanity filtering, length/rate limits, mute toggle, and disable-chat controls.
-- **Game Review & Cached Stockfish Analysis (`/review/:gameId`)**: Computes position evaluations, centipawn loss, move classifications (`best`, `excellent`, `good`, `inaccuracy`, `mistake`, `blunder`), player accuracy percentages, interactive eval graph, and board arrows—cached in MongoDB (`PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`) with deduplicated background jobs and retry support.
-- **AI Chess Coach (`/review/:gameId` & `/learn`)**:
-  - **Post-game Coach (`POST /api/v1/coach/explain`)**: Uses Groq (`openai/gpt-oss-20b` with fallback models and optional Gemini support) strictly grounded in Stockfish facts and `chess.js`-validated Principal Variations, cached in MongoDB with engine fallback when unavailable.
-  - **AI Chess Academy (`/learn`, `POST /api/v1/coach/teach`)**: Interactive guided lessons + open multi-turn AI chess Q&A available to any user (guest or signed in), displaying verified legal move suggestions as board arrows.
-- **Admin Dashboard (`/admin`)**: Live platform metrics, user search/filtering/pagination, ban/unban and fair-play flagging, report resolution, game inspection, transactional game voiding with Elo rating rollback, and audit logs.
-- **Theme Toggle**: Persistent Dark / Light theme switch in the top navigation bar.
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Scripts & Verification](#scripts--verification)
+- [REST API Overview](#rest-api-overview)
+- [Deployment Notes](#deployment-notes)
+
+---
+
+## Features
+
+- **Real-Time Multiplayer & Matchmaking**: Quick pairing across **Bullet (`1+0`)**, **Blitz (`3+2`, `5+0`)**, and **Rapid (`10+0`)** time controls (Rated & Casual) powered by Socket.io with server-authoritative clocks, draw offers, resignations, abort windows, disconnect recovery, and Elo updates.
+- **Play vs Stockfish AI (`/ai`)**: Practice against **Stockfish 19 Lite WASM** running in a browser Web Worker across multiple difficulty levels, saved to MongoDB for full post-game review.
+- **2 Players Local Pass & Play (`/local`)**: Over-the-board play on a single device with optional time controls and zero engine assistance.
+- **Friend Challenges (`/challenge`, `/challenge/:code`)**: Generate shareable invite links with custom time control, colour preference (`White`, `Black`, `Random`), and Rated/Casual rules, with automatic redirect on acceptance and expiry/self-challenge guards.
+- **Live Spectating & In-Game Chat (`/watch/:id`)**: Spectate active games in real time with synced boards, move history, live clocks, and persisted Socket.io chat featuring sanitization, profanity filtering, mute toggles, and moderation controls.
+- **Game Review & Cached Stockfish Analysis (`/review/:gameId`)**: Server-side Stockfish evaluation calculating centipawn loss, move classifications (`best`, `excellent`, `good`, `inaccuracy`, `mistake`, `blunder`), player accuracy percentages, interactive evaluation charts, and best-move arrows—cached in MongoDB (`PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`) with deduplication and retry support.
+- **AI Chess Coach & Academy (`/review/:gameId`, `/learn`)**:
+  - **Post-Game Coach**: Grounded move explanations backed by Stockfish evaluations and `chess.js`-validated Principal Variations, with automatic engine fallback if an external LLM is unavailable.
+  - **Interactive Chess Academy**: Guided chess lessons alongside multi-turn chess Q&A with verified legal move arrows directly on the board.
+- **Profiles & Leaderboards (`/u/:username`, `/leaderboard`)**: Time-control ratings across Bullet, Blitz, and Rapid, recent match history, rating progression, and ranked leaderboards.
+- **Responsive Mobile-First UI**: Adaptive navigation bar, mobile bottom navigation, responsive board sizing, and persistent Dark / Light theme switching.
+- **Admin Dashboard (`/admin`)**: Platform statistics, user management (ban/unban, fair-play flags), report resolution, game inspection, transactional game voiding with Elo rollback, and audit logs.
 
 ---
 
 ## Tech Stack
 
-- **Frontend (`client/`)**: React 19, Vite, Tailwind CSS v4, React Router, Zustand, Axios, Socket.io Client, `react-chessboard`, `chess.js`, Recharts, Lucide Icons, Howler, Stockfish 19 Lite WASM Web Worker.
-- **Backend (`server/`)**: Node.js (ES Modules), Express, Socket.io, MongoDB / Mongoose, JWT (`bcryptjs` + httpOnly cookie & Bearer auth), Zod validation, Helmet, CORS, `express-rate-limit`, `chess.js`, `stockfish` (`^19.0.1`), Groq Chat Completions API.
-- **Testing**: Vitest (`server` & `client`), Testing Library, `mongodb-memory-server`.
+### Frontend (`client/`)
+- **Framework**: React 19, Vite 8, React Router v7
+- **Styling & UI**: Tailwind CSS v4, Lucide Icons, custom responsive components
+- **State & Networking**: Zustand, Axios, Socket.io Client
+- **Chess & Visualizations**: `react-chessboard`, `chess.js`, Recharts, Howler, Stockfish 19 Lite WASM Web Worker
+
+### Backend (`server/`)
+- **Runtime & Framework**: Node.js (`>= 20.0.0`, ES Modules), Express 4, Socket.io 4
+- **Database & Auth**: MongoDB / Mongoose 8, JWT (`httpOnly` cookies + Bearer token auth), `bcryptjs`, Zod
+- **Security & Engine**: Helmet, CORS, `express-rate-limit`, `chess.js`, `stockfish` (`^19.0.1`)
+
+### Testing & Linting
+- **Server**: Vitest, `mongodb-memory-server`, `socket.io-client`
+- **Client**: Vitest, React Testing Library, `jsdom`, Oxlint
 
 ---
 
@@ -34,26 +57,32 @@ A full-stack real-time multiplayer chess platform with **Stockfish 19 Lite WASM*
 ```text
 ├── client/
 │   ├── public/
-│   │   ├── stockfish/          # Stockfish 19 Lite WASM JS + .wasm binary
-│   │   └── workers/            # stockfish.worker.js Web Worker bridge
-│   └── src/
-│       ├── components/         # Board, game controls, chat, lobby, review UI, layout
-│       ├── data/               # Interactive chess academy lessons
-│       ├── engine/             # UCI parser, game analyzer, eval math, runner
-│       ├── pages/              # Home, Game, PlayAI, LocalGame, Learn, Challenge, Watch, Review, Admin, etc.
-│       ├── services/           # Axios API clients & Stockfish adapter
-│       ├── socket/             # Socket.io client & event constants
-│       ├── store/              # Zustand stores (auth, game, matchmaking, analysis, ui)
-│       └── test/               # Vitest + React Testing Library suites
+│   │   ├── _redirects            # SPA rewrite rules for static hosts (Netlify / Render)
+│   │   ├── favicon.ico
+│   │   ├── stockfish/            # Stockfish 19 Lite WASM JS + .wasm binary
+│   │   └── workers/              # Web Worker bridge for client-side Stockfish
+│   ├── src/
+│   │   ├── components/           # Board, game controls, chat, lobby, review UI, layout, mobile nav
+│   │   ├── context/              # Authentication context provider
+│   │   ├── data/                 # Guided AI Chess Academy lessons
+│   │   ├── engine/               # UCI parser, game analyzer, eval math, worker runner
+│   │   ├── pages/                # Home, Game, PlayAI, LocalGame, Learn, Challenge, Watch, Review, Leaderboard, Profile, Admin
+│   │   ├── routes/               # Protected & admin route guards
+│   │   ├── services/             # Axios API modules & Stockfish adapter
+│   │   ├── socket/               # Socket.io client setup & event constants
+│   │   ├── store/                # Zustand state stores (auth, game, matchmaking, analysis, ui)
+│   │   └── test/                 # Vitest + React Testing Library test suites
+│   └── vercel.json               # SPA rewrite rules for Vercel
 └── server/
     ├── src/
-    │   ├── config/             # Environment config (env.js) & DB connection
-    │   ├── middleware/         # JWT auth, ADMIN RBAC, socket rate limiter
-    │   ├── models/             # User, Game, Analysis, Challenge, Chat, Report, RatingHistory, AuditLog
-    │   ├── realtime/           # Socket.io handlers (matchmaking, game, spectate, chat, clock ticker)
-    │   ├── routes/             # REST endpoints (/api/v1/auth, games, challenges, coach, users, reports, admin)
-    │   └── services/           # Stockfish process wrapper, analysis caching, Groq AI coach, ratings, clock
-    └── tests/                  # Vitest integration & unit tests (using mongodb-memory-server)
+    │   ├── config/               # Application configuration & MongoDB connection management
+    │   ├── middleware/           # Auth middleware, RBAC guards, HTTP & socket rate limiters
+    │   ├── models/               # Mongoose schemas (User, Game, Analysis, Challenge, Chat, Report, RatingHistory, AuditLog)
+    │   ├── realtime/             # Socket.io handlers (matchmaking, game rooms, spectating, chat, clock ticker)
+    │   ├── routes/               # REST API routes under /api/v1
+    │   ├── services/             # Game lifecycle, ratings, clocks, Stockfish analysis, AI coach, moderation
+    │   └── utils/                # Response helpers, validators, serializers
+    └── tests/                    # Vitest unit & integration test suites
 ```
 
 ---
@@ -61,96 +90,82 @@ A full-stack real-time multiplayer chess platform with **Stockfish 19 Lite WASM*
 ## Getting Started
 
 ### Prerequisites
+- **Node.js** `>= 20.0.0`
+- **npm**
+- **MongoDB** (local MongoDB instance or MongoDB Atlas cluster)
 
-- **Node.js** `>= 20`
-- **MongoDB** (local instance or MongoDB Atlas URI)
-- Optional **Groq API Key** (`gsk_...`) for LLM-powered AI Coach explanations and `/learn` tutoring (falls back to grounded engine/rule explanations when omitted)
-
-### 1. Configure Environment Variables
-
-**Backend (`server/.env`)** — copy `server/.env.example` to `server/.env`:
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/chess-arena
-JWT_SECRET=change_me_to_a_strong_secret
-CLIENT_URL=http://localhost:5173
-
-# Optional Groq LLM configuration for AI Coach & Academy (never expose to client)
-AI_PROVIDER=groq
-AI_API_KEY=
-AI_MODEL=openai/gpt-oss-20b
-
-ANALYSIS_DEPTH=10
-CHALLENGE_TTL_MS=86400000
-ELO_K=32
-ABORT_WINDOW_MS=20000
-CLOCK_TICK_MS=250
-CLOCK_START_MODE=AFTER_WHITE_FIRST_MOVE
-```
-
-**Frontend (`client/.env`)** (if overriding defaults):
-
-```env
-VITE_API_URL=http://localhost:5000/api/v1
-VITE_SOCKET_URL=http://localhost:5000
-VITE_STOCKFISH_WORKER_PATH=/workers/stockfish.worker.js
-```
-
-### 2. Install Dependencies
+### Installation
 
 ```bash
-# Install backend dependencies
+# 1. Clone the repository
+git clone https://github.com/prateektiwari0037/B.tech_ICP_IA_BA_19.git
+cd "B.tech_ICP_IA_BA_19"
+
+# 2. Install backend dependencies
 cd server
 npm install
 
-# Install frontend dependencies
+# 3. Install frontend dependencies
 cd ../client
 npm install
 ```
 
-### 3. Run in Development
+### Running Locally
 
-Start MongoDB, then run both servers in separate terminals:
+Start both services in separate terminals after configuring your runtime settings:
 
 ```bash
-# Terminal 1: Backend (http://localhost:5000)
+# Terminal 1 — Backend API & Socket.io server
 cd server
 npm run dev
 
-# Terminal 2: Frontend (http://localhost:5173)
+# Terminal 2 — Frontend Vite dev server
 cd client
 npm run dev
 ```
 
 ---
 
-## Testing & Production Build
+## Scripts & Verification
 
-```bash
-# Run backend tests (Vitest + mongodb-memory-server)
-cd server
-npm test
+### Backend (`server/`)
 
-# Run frontend tests (Vitest + Testing Library)
-cd client
-npm test
+| Command | Description |
+| :--- | :--- |
+| `npm start` | Start the production Express + Socket.io server |
+| `npm run dev` | Start the backend in watch mode for development |
+| `npm test` | Run all server unit and integration tests via Vitest |
+| `npm run test:watch` | Run server tests in interactive watch mode |
 
-# Build frontend production bundle
-cd client
-npm run build
-```
+### Frontend (`client/`)
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Build the production bundle into `client/dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run Oxlint across the frontend codebase |
+| `npm test` | Run frontend unit and component tests via Vitest |
 
 ---
 
-## Main REST Endpoints (`/api/v1`)
+## REST API Overview
 
-| Area | Endpoints |
+All REST routes are mounted under `/api/v1`, with a health check available at `/health`.
+
+| Domain | Endpoints |
 | :--- | :--- |
 | **Auth** | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | **Games & AI** | `GET /games/live`, `GET /games/:id`, `GET /games/:id/pgn`, `POST /games/ai`, `POST /games/ai/:id/moves`, `POST /games/ai/:id/finish` |
-| **Stockfish Analysis** | `GET /games/:id/analysis`, `POST /games/:id/analysis` |
-| **AI Coach & Tutor** | `POST /coach/explain` (auth), `POST /coach/teach` (public, rate-limited) |
+| **Analysis** | `GET /games/:id/analysis`, `POST /games/:id/analysis` |
+| **AI Coach** | `POST /coach/explain`, `POST /coach/teach` |
 | **Challenges** | `POST /challenges`, `GET /challenges/:code`, `POST /challenges/:code/accept`, `POST /challenges/:code/cancel` |
-| **Users & Leaderboard** | `GET /users/:username`, `GET /users/:username/games`, `GET /leaderboard` |
-| **Reports & Admin** | `POST /reports`, `/admin/overview`, `/admin/users`, `/admin/reports`, `/admin/games/:id/void`, `/admin/audit-logs` |
+| **Users & Rankings** | `GET /users/:username`, `GET /users/:username/games`, `GET /leaderboard` |
+| **Moderation & Admin** | `POST /reports`, `/admin/stats`, `/admin/users`, `/admin/reports`, `/admin/games/:id`, `/admin/games/:id/void`, `/admin/audit-logs` |
+
+---
+
+## Deployment Notes
+
+- **Backend**: Designed for Node.js (`>= 20.0.0`) hosts behind reverse proxies (`trust proxy` enabled), with cross-origin cookie support, multi-origin CORS normalization for HTTP and WebSockets, and MongoDB Atlas SRV DNS resilience.
+- **Frontend**: Builds to static assets via `npm run build` (`client/dist/`), including preconfigured SPA fallback routing for Vercel ([`client/vercel.json`](client/vercel.json)) and Netlify/Render ([`client/public/_redirects`](client/public/_redirects)), plus bundled Stockfish WASM and Web Worker assets.
