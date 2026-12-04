@@ -6,6 +6,7 @@ import CoachPanel from '../components/review/CoachPanel';
 import Challenge from '../pages/Challenge';
 import ChallengeFriend from '../pages/ChallengeFriend';
 import Learn from '../pages/Learn';
+import MobileBottomNav from '../components/layout/MobileBottomNav';
 import { CHESS_LESSONS } from '../data/chessLessons';
 import { analysisApi } from '../services/analysis.api';
 import { gameApi } from '../services/game.api';
@@ -209,5 +210,25 @@ describe('P1 UI Components & Store Fixes', () => {
     expect(screen.getByLabelText(/Your Colour/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Rated game/i)).toBeChecked();
     expect(screen.getByRole('button', { name: /Generate Challenge Link/i })).toBeInTheDocument();
+  });
+
+  it('renders mobile app bottom dock on lobby routes and hides it on live game routes', () => {
+    useAuthStore.setState({ user: null, isAuthenticated: false, isInitialized: true });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <MobileBottomNav />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('navigation', { name: /Mobile bottom navigation/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Learn/i })).toHaveAttribute('href', '/learn');
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/game/g123']}>
+        <MobileBottomNav />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('navigation', { name: /Mobile bottom navigation/i })).not.toBeInTheDocument();
   });
 });

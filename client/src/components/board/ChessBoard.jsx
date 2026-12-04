@@ -65,7 +65,7 @@ export default function ChessBoard({
       const isCapture = Boolean(move.captured);
       styles[targetSquare] = {
         ...(styles[targetSquare] || {}),
-        background: isCapture
+        backgroundImage: isCapture
           ? 'radial-gradient(circle, transparent 58%, rgba(22, 21, 18, 0.35) 60%)'
           : 'radial-gradient(circle, rgba(22, 21, 18, 0.32) 22%, transparent 24%)',
       };
@@ -74,7 +74,8 @@ export default function ChessBoard({
     if (checkSquare) {
       styles[checkSquare] = {
         ...(styles[checkSquare] || {}),
-        background: 'radial-gradient(circle, rgba(229, 72, 77, 0.85) 0%, rgba(229, 72, 77, 0.35) 65%, transparent 75%)',
+        backgroundImage:
+          'radial-gradient(circle, rgba(229, 72, 77, 0.85) 0%, rgba(229, 72, 77, 0.35) 65%, transparent 75%)',
       };
     }
 

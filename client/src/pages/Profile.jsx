@@ -354,7 +354,7 @@ export default function Profile() {
                     const delta = g.ratingChange;
 
                     return (
-                      <tr key={id} className="hover:bg-white/[0.02]">
+                      <tr key={id} className="hover:bg-[var(--surface-hover-subtle)]">
                         <td className="py-3 pr-3 font-semibold text-[var(--text-primary)]">
                           {g.isAi ? `AI (${opponent})` : opponent}
                         </td>

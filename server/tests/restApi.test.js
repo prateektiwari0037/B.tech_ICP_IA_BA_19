@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
+import { createApp, resolveCorsOrigin } from '../src/app.js';
 import { resignGame } from '../src/services/game.service.js';
 import { createInMemoryModels } from './helpers/inMemoryStore.js';
 
@@ -225,8 +225,20 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
     const profRes = await (await fetch(`${baseUrl}/users/alice`)).json();
     expect(profRes.data.user.aiStats.losses).toBe(1);
 
+    const profGamesRes = await (await fetch(`${baseUrl}/users/alice/games`)).json();
+    expect(profGamesRes.data.games[0].userOutcome).toBe('loss');
+    expect(profGamesRes.data.games[0].isAi).toBe(true);
+
     const lbRes = await (await fetch(`${baseUrl}/leaderboard?category=blitz`)).json();
     expect(lbRes.data.players).toHaveLength(2);
+    expect(lbRes.data.players[0].gamesPlayed).toBe(0);
+    expect(lbRes.data.players[0].categoryStats).toEqual({
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      total: 0,
+      winRate: 0,
+    });
   });
 
   it('enforces admin role, supports reports, ban, and voiding a game with rating reversion', async () => {
@@ -349,5 +361,50 @@ describe('Member 2 REST API Routes (/api/v1)', () => {
       body: JSON.stringify({ email: 'wp@test.com', password: 'password123' }),
     });
     expect(bannedLogin.status).toBe(403);
+  });
+
+  it('normalizes multi-origin CORS strings and enables trust proxy for reverse-proxy rate limiting', async () => {
+    expect(resolveCorsOrigin('https://chess.vercel.app/')).toBe('https://chess.vercel.app');
+    expect(resolveCorsOrigin('https://a.vercel.app/, https://b.netlify.app///')).toEqual([
+      'https://a.vercel.app',
+      'https://b.netlify.app',
+    ]);
+    expect(resolveCorsOrigin('*')).toBe('*');
+
+    const models = createInMemoryModels();
+    const app = createApp({
+      clientUrl: 'https://a.vercel.app/, https://b.netlify.app/',
+      apiOptions: {
+        jwtSecret: TEST_SECRET,
+        enableRateLimit: true,
+        UserModel: models.User,
+        GameModel: models.Game,
+        ChatModel: models.Chat,
+        RatingHistoryModel: models.RatingHistory,
+        ChallengeModel: models.Challenge,
+        ReportModel: models.Report,
+      },
+    });
+
+    expect(app.get('trust proxy')).toBe(1);
+
+    const server = http.createServer(app);
+    servers.push(server);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = server.address().port;
+
+    const res = await fetch(`http://127.0.0.1:${port}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://b.netlify.app',
+        'X-Forwarded-For': '203.0.113.10',
+      },
+      body: JSON.stringify({ email: 'missing@test.com', password: 'password123' }),
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://b.netlify.app');
+    expect(res.headers.get('access-control-allow-credentials')).toBe('true');
   });
 });

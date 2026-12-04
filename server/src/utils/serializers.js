@@ -43,6 +43,8 @@ export function serializeUser(userDoc, { includeEmail = false } = {}) {
       vsAI: aiStats,
       ai: aiStats,
     },
+    totalGames: totals.total,
+    gamesPlayed: totals.total,
     aiStats: {
       wins: Number(aiStats.wins || 0),
       losses: Number(aiStats.losses || 0),
@@ -89,10 +91,54 @@ function serializeSeat(seatValue, usersById, category, aiLevel) {
 /**
  * Serialize a Game summary for lobby live games and user game history.
  */
-export function serializeGameSummary(gameDoc, usersById = new Map()) {
+export function serializeGameSummary(gameDoc, usersById = new Map(), { forUserId = null } = {}) {
   const category = gameDoc.timeControl?.category || 'blitz';
   const white = serializeSeat(gameDoc.white, usersById, category, gameDoc.aiLevel);
   const black = serializeSeat(gameDoc.black, usersById, category, gameDoc.aiLevel);
+
+  let userView = {};
+  if (forUserId) {
+    const uid = String(forUserId);
+    const isWhite = white?.id === uid;
+    const userColor = isWhite ? 'w' : 'b';
+    const opponent = isWhite ? black : white;
+    const rawStatus = String(gameDoc.status || '').toUpperCase();
+
+    let userOutcome = null;
+    if (rawStatus === 'FINISHED') {
+      if (gameDoc.result === '½-½') {
+        userOutcome = 'draw';
+      } else if (
+        (gameDoc.result === '1-0' && userColor === 'w') ||
+        (gameDoc.result === '0-1' && userColor === 'b')
+      ) {
+        userOutcome = 'win';
+      } else if (gameDoc.result === '1-0' || gameDoc.result === '0-1') {
+        userOutcome = 'loss';
+      }
+    }
+
+    const rawDelta = isWhite ? gameDoc.ratingDelta?.w : gameDoc.ratingDelta?.b;
+    const rawBefore = isWhite ? gameDoc.ratingBefore?.w : gameDoc.ratingBefore?.b;
+    const ratingChange =
+      gameDoc.rated && rawStatus === 'FINISHED' && rawDelta !== null && rawDelta !== undefined
+        ? Number(rawDelta)
+        : null;
+    const ratingAfter =
+      ratingChange !== null && rawBefore !== null && rawBefore !== undefined
+        ? Number(rawBefore) + ratingChange
+        : null;
+
+    userView = {
+      userColor: isWhite ? 'white' : 'black',
+      opponent,
+      opponentName: opponent?.username || 'Opponent',
+      isAi: Boolean(opponent?.isAI || gameDoc.mode === 'AI'),
+      userOutcome,
+      ratingChange,
+      ratingAfter,
+    };
+  }
 
   return {
     id: String(gameDoc._id),
@@ -113,6 +159,7 @@ export function serializeGameSummary(gameDoc, usersById = new Map()) {
     endReason: gameDoc.endReason ?? null,
     ratingBefore: gameDoc.ratingBefore ?? null,
     ratingDelta: gameDoc.ratingDelta ?? null,
+    ...userView,
     createdAt: gameDoc.createdAt ? new Date(gameDoc.createdAt).toISOString() : null,
     endedAt: gameDoc.endedAt ? new Date(gameDoc.endedAt).toISOString() : null,
   };

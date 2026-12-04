@@ -43,11 +43,17 @@ function normalizeResultObj(rawResult, extra = {}) {
     else if (str === '0-1') winner = 'black';
     else if (str === '½-½' || str === '1/2-1/2') winner = 'draw';
   }
+  const ratingChanges =
+    extra.ratingChanges ||
+    (extra.ratingDelta && extra.ratingDelta.w !== null && extra.ratingDelta.w !== undefined
+      ? { white: extra.ratingDelta.w, black: extra.ratingDelta.b }
+      : null);
+
   return {
     winner,
     reason: extra.reason || extra.endReason || 'Game completed',
     score: extra.score || str || (winner === 'draw' ? '½-½' : null),
-    ratingChanges: extra.ratingChanges || null,
+    ratingChanges,
   };
 }
 

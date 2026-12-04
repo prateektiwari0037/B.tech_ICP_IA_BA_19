@@ -28,13 +28,20 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 });
 
+function getAuthCookieOptions() {
+  const isProduction = env.nodeEnv === 'production';
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
+    path: '/',
+  };
+}
+
 function setAuthCookie(res, token) {
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    ...getAuthCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/',
   });
 }
 
@@ -134,7 +141,7 @@ export function createAuthRouter({
   );
 
   router.post('/logout', (_req, res) => {
-    res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+    res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
     return sendSuccess(res, { loggedOut: true }, 200, 'Logged out.');
   });
 

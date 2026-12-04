@@ -9,6 +9,28 @@ import { createApiRouter } from './routes/index.js';
  * Mounts Member 2's `/api/v1` REST API by default while allowing custom
  * `apiRouter` or `apiOptions` injection for testing.
  */
+export function resolveCorsOrigin(clientUrl) {
+  if (typeof clientUrl !== 'string') {
+    return clientUrl;
+  }
+
+  const trimmed = clientUrl.trim();
+  if (!trimmed || trimmed === '*') {
+    return '*';
+  }
+
+  const origins = trimmed
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (origins.length === 0) {
+    return '*';
+  }
+
+  return origins.length === 1 ? origins[0] : origins;
+}
+
 export function createApp({
   apiRouter = null,
   apiOptions = {},
@@ -16,11 +38,17 @@ export function createApp({
   clientUrl = env.clientUrl,
 } = {}) {
   const app = express();
+  const corsOrigin = resolveCorsOrigin(clientUrl);
 
-  app.use(helmet());
+  app.set('trust proxy', 1);
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    })
+  );
   app.use(
     cors({
-      origin: clientUrl,
+      origin: corsOrigin,
       credentials: true,
     })
   );

@@ -81,7 +81,9 @@ export function createUsersRouter({
         : [];
       const usersById = new Map(users.map((u) => [String(u._id), u]));
 
-      const items = games.map((g) => serializeGameSummary(g, usersById));
+      const items = games.map((g) =>
+        serializeGameSummary(g, usersById, { forUserId: user._id })
+      );
       const totalPages = Math.max(1, Math.ceil(total / limit));
 
       return sendSuccess(res, {
@@ -113,21 +115,35 @@ export function createLeaderboardRouter({ UserModel = User } = {}) {
 
       const filter = { isBanned: { $ne: true } };
       const sortKey = `ratings.${category}`;
+      const winsSortKey = `stats.${category}.wins`;
 
       const [users, total] = await Promise.all([
         UserModel.find(filter)
-          .sort({ [sortKey]: -1, createdAt: 1 })
+          .sort({ [sortKey]: -1, [winsSortKey]: -1, createdAt: 1 })
           .skip(skip)
           .limit(limit)
           .lean(),
         UserModel.countDocuments(filter),
       ]);
 
-      const players = users.map((u, idx) => ({
-        ...serializeUser(u),
-        rank: skip + idx + 1,
-        rating: u.ratings?.[category] ?? 1200,
-      }));
+      const players = users.map((u, idx) => {
+        const serialized = serializeUser(u);
+        const catStats = u.stats?.[category] || { wins: 0, losses: 0, draws: 0 };
+        const wins = Number(catStats.wins || 0);
+        const losses = Number(catStats.losses || 0);
+        const draws = Number(catStats.draws || 0);
+        const categoryGames = wins + losses + draws;
+        const winRate =
+          categoryGames > 0 ? Math.round((wins / categoryGames) * 1000) / 10 : 0;
+
+        return {
+          ...serialized,
+          rank: skip + idx + 1,
+          rating: u.ratings?.[category] ?? 1200,
+          gamesPlayed: categoryGames,
+          categoryStats: { wins, losses, draws, total: categoryGames, winRate },
+        };
+      });
       const totalPages = Math.max(1, Math.ceil(total / limit));
 
       return sendSuccess(res, {

@@ -70,7 +70,12 @@ export default function CoachPanel({
         <div className="space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] p-3.5 text-xs">
           {explanation.source === 'engine-fallback' ? (
             <div className="flex items-center justify-between gap-2 rounded-md border border-[#F5A524]/30 bg-[#F5A524]/10 px-2.5 py-1.5 text-[11px] text-[#F5A524]">
-              <span>Engine-grounded fallback (LLM unavailable)</span>
+              <div>
+                <span>Engine-grounded fallback (LLM unavailable)</span>
+                {explanation.fallbackReason ? (
+                  <p className="mt-0.5 text-[10px] opacity-85">{explanation.fallbackReason}</p>
+                ) : null}
+              </div>
               {onRetry ? (
                 <button
                   type="button"

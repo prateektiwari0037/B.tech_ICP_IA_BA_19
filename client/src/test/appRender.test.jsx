@@ -84,6 +84,11 @@ describe('Page rendering smoke tests', () => {
     expect(
       screen.getByRole('img', { name: 'Decorative chessboard showing a tense opening position' })
     ).toBeInTheDocument();
+    expect(screen.getByText('1. e4 e5')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sicilian' }));
+    expect(screen.getByText('1. e4 c5')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Square g1' }));
+    expect(screen.getByText('1. e4 c5 2. Nf3')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Find your next challenge' })).toBeInTheDocument();
 
     for (const btn of [
@@ -136,7 +141,15 @@ describe('Page rendering smoke tests', () => {
 
   it('renders Leaderboard from backend response', async () => {
     profileApi.getLeaderboard.mockResolvedValue({
-      players: [{ rank: 1, username: 'top_player', rating: 2450, gamesPlayed: 120 }],
+      players: [
+        {
+          rank: 1,
+          username: 'grandmaster',
+          rating: 2450,
+          gamesPlayed: 120,
+          categoryStats: { wins: 80, losses: 30, draws: 10 },
+        },
+      ],
       pagination: { totalPages: 2 },
     });
 
@@ -146,8 +159,11 @@ describe('Page rendering smoke tests', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('top_player')).toBeInTheDocument();
+    expect(await screen.findByText('grandmaster')).toBeInTheDocument();
     expect(screen.getByText('2450')).toBeInTheDocument();
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getByText('80 / 30 / 10')).toBeInTheDocument();
+    expect(screen.getByText('You')).toBeInTheDocument();
   });
 
   it('renders Review page with accuracy cards and move list', async () => {

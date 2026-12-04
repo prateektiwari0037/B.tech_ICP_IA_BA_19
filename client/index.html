@@ -2,12 +2,23 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#161512" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
     <script>
       const theme = localStorage.getItem('chess_arena_theme') === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', theme);
       document.documentElement.classList.remove('dark', 'light');
       document.documentElement.classList.add(theme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f5f3ee' : '#161512');
     </script>
     <title>Online Chess Arena — AI & Multiplayer Chess</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -6,9 +6,7 @@ import {
   Check,
   Eye,
   Flame,
-  GraduationCap,
   Heart,
-  History,
   Sparkles,
   Swords,
   Timer,
@@ -20,28 +18,59 @@ import AppLayout from '../components/layout/AppLayout';
 import Modal from '../components/common/Modal';
 import LiveGames from '../components/lobby/LiveGames';
 import MatchmakingPanel from '../components/lobby/MatchmakingPanel';
-import EmptyState from '../components/common/EmptyState';
-import Loader from '../components/common/Loader';
 import { useSocket } from '../hooks/useSocket';
 import { gameApi } from '../services/game.api';
-import { profileApi } from '../services/profile.api';
 import { SOCKET_EVENTS } from '../socket/gameEvents';
 import { connectSocket, getSocket } from '../socket/socket';
 import { useAuthStore } from '../store/authStore';
 import { useMatchmakingStore } from '../store/matchmakingStore';
 import { useUiStore } from '../store/uiStore';
-import { formatRelativeDate, formatTimeControl } from '../utils/formatters';
+import { createChessInstance } from '../utils/chessHelpers';
 
-const HERO_POSITION = [
-  '♜♞♝♛♚♝♞♜',
-  '♟♟♟♟.♟♟♟',
-  '........',
-  '....♟...',
-  '....♙...',
-  '........',
-  '♙♙♙♙.♙♙♙',
-  '♖♘♗♕♔♗♘♖',
+const PIECE_GLYPHS = {
+  w: { p: '♙', r: '♖', n: '♘', b: '♗', q: '♕', k: '♔' },
+  b: { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' },
+};
+
+const HERO_SHOWCASES = [
+  { id: 'italian', label: 'Italian', badge: '3 + 2 BLITZ', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] },
+  { id: 'sicilian', label: 'Sicilian', badge: '1 + 0 BULLET', moves: ['e4', 'c5', 'Nf3', 'd6', 'd4'] },
+  { id: 'gambit', label: 'Gambit', badge: '10 + 0 RAPID', moves: ['d4', 'd5', 'c4', 'e6', 'Nc3'] },
 ];
+
+function buildShowcaseState(moves = [], stepCount = 2) {
+  const chess = createChessInstance();
+  let lastFrom = null;
+  let lastTo = null;
+  const applied = [];
+
+  for (let i = 0; i < Math.min(stepCount, moves.length); i += 1) {
+    const res = chess.move(moves[i]);
+    if (!res) break;
+    lastFrom = res.from;
+    lastTo = res.to;
+    applied.push(res.san);
+  }
+
+  const notation = applied.length
+    ? applied
+        .reduce((acc, san, idx) => {
+          if (idx % 2 === 0) acc.push(`${Math.floor(idx / 2) + 1}. ${san}`);
+          else acc[acc.length - 1] += ` ${san}`;
+          return acc;
+        }, [])
+        .slice(-2)
+        .join(' ')
+    : 'Starting position';
+
+  return {
+    board: chess.board(),
+    lastFrom,
+    lastTo,
+    notation,
+    ply: applied.length,
+  };
+}
 
 const MATCH_INTRO_DURATION_MS = 1450;
 
@@ -166,10 +195,60 @@ export default function Home() {
   const [liveLoading, setLiveLoading] = useState(true);
   const [liveError, setLiveError] = useState('');
 
-  const [recentGames, setRecentGames] = useState([]);
-  const [recentLoading, setRecentLoading] = useState(false);
   const [matchIntroMode, setMatchIntroMode] = useState(null);
   const matchIntroTimer = useRef(null);
+
+  const [showcaseIndex, setShowcaseIndex] = useState(0);
+  const [showcaseStep, setShowcaseStep] = useState(2);
+  const [autoPlayHero, setAutoPlayHero] = useState(true);
+  const [boardTilt, setBoardTilt] = useState({ x: 0, y: 0 });
+  const [burstSquare, setBurstSquare] = useState(null);
+
+  const activeShowcase = HERO_SHOWCASES[showcaseIndex] || HERO_SHOWCASES[0];
+  const heroBoardState = useMemo(
+    () => buildShowcaseState(activeShowcase.moves, showcaseStep),
+    [activeShowcase, showcaseStep]
+  );
+
+  useEffect(() => {
+    if (!autoPlayHero) return undefined;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setShowcaseStep((prev) => {
+        if (prev < activeShowcase.moves.length) {
+          return prev + 1;
+        }
+        setShowcaseIndex((idx) => (idx + 1) % HERO_SHOWCASES.length);
+        return 1;
+      });
+    }, 2200);
+
+    return () => window.clearInterval(timer);
+  }, [autoPlayHero, activeShowcase.moves.length]);
+
+  const handleStageMouseMove = (e) => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    setBoardTilt({ x: Number((-yPct * 7).toFixed(2)), y: Number((xPct * 7).toFixed(2)) });
+  };
+
+  const handleHeroSquareTap = (coord) => {
+    setBurstSquare(coord);
+    setAutoPlayHero(false);
+    setShowcaseStep((prev) =>
+      prev < activeShowcase.moves.length ? prev + 1 : 1
+    );
+    window.setTimeout(() => {
+      setBurstSquare((curr) => (curr === coord ? null : curr));
+    }, 550);
+  };
 
   const fetchLiveGames = useCallback(async () => {
     setLiveLoading(true);
@@ -192,31 +271,6 @@ export default function Home() {
     }, 15000);
     return () => clearInterval(timer);
   }, [fetchLiveGames]);
-
-  useEffect(() => {
-    if (!isAuthenticated || !user?.username) {
-      setRecentGames([]);
-      return;
-    }
-    let cancelled = false;
-    setRecentLoading(true);
-    profileApi
-      .getUserGames(user.username, { limit: 5 })
-      .then((data) => {
-        if (!cancelled) {
-          setRecentGames(Array.isArray(data) ? data : data?.games || []);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setRecentGames([]);
-      })
-      .finally(() => {
-        if (!cancelled) setRecentLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isAuthenticated, user?.username]);
 
   const socketHandlers = useMemo(
     () => ({
@@ -353,16 +407,16 @@ export default function Home() {
 
   return (
     <AppLayout>
-      <div className="space-y-8 sm:space-y-10">
-        <section className="landing-hero relative isolate overflow-hidden rounded-3xl border border-[var(--border-subtle)]">
-          <div className="landing-hero-grid relative z-10 grid gap-9 p-5 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-8 lg:p-10 xl:p-12">
+      <div className="space-y-6 sm:space-y-10">
+        <section className="landing-hero relative isolate overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--border-subtle)]">
+          <div className="landing-hero-grid relative z-10 grid gap-7 p-4 sm:gap-9 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-8 lg:p-10 xl:p-12">
             <div className="landing-enter">
               <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--background)]/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 <span className="landing-live-dot h-2 w-2 rounded-full bg-[#46a758]" />
                 The arena is live
               </div>
 
-              <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.03] tracking-tight text-[var(--text-primary)] sm:text-5xl xl:text-6xl">
+              <h1 className="mt-4 sm:mt-5 max-w-2xl text-3xl font-black leading-[1.05] tracking-tight text-[var(--text-primary)] sm:text-5xl xl:text-6xl">
                 {isAuthenticated && user ? (
                   <>
                     <span className="block">Welcome back, {user.username}</span>
@@ -379,18 +433,18 @@ export default function Home() {
                 )}
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
+              <p className="mt-3.5 sm:mt-5 max-w-xl text-sm leading-6 text-[var(--text-secondary)] sm:text-base">
                 {isAuthenticated
                   ? 'Your board is waiting. Climb the ratings, challenge a friend, or test your edge against AI.'
                   : 'Find your rival, challenge a friend, or take on the machine. Every great game starts with one move.'}
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-6 sm:mt-7 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
                 {!isAuthenticated ? (
                   <button
                     type="button"
                     onClick={handleQuickMatch}
-                    className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
+                    className="landing-primary-cta inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/20 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
                   >
                     <Swords className="h-4 w-4" />
                     Play a quick match
@@ -400,29 +454,31 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={handleChallengeFriend}
-                    className="landing-primary-cta inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/15 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
+                    className="landing-primary-cta inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#F5A524] px-5 py-3 text-sm font-bold text-[#161512] shadow-lg shadow-[#F5A524]/20 transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b] hover:shadow-xl"
                   >
                     <Swords className="h-4 w-4" />
                     Challenge a Friend
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={handlePlayAi}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/75 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#F5A524]/45 hover:bg-[var(--surface-elevated)]"
-                >
-                  <Bot className="h-4 w-4 text-[#F5A524]" />
-                  Play vs AI
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePlayLocal}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/75 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#769656]/60 hover:bg-[var(--surface-elevated)]"
-                >
-                  <Users className="h-4 w-4 text-[#769656]" />
-                  Play with Local Friend
-                </button>
+                <div className="grid grid-cols-2 gap-2.5 sm:contents">
+                  <button
+                    type="button"
+                    onClick={handlePlayAi}
+                    className="landing-gaming-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/80 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#F5A524]/45 hover:bg-[var(--surface-elevated)]"
+                  >
+                    <Bot className="h-4 w-4 text-[#F5A524] shrink-0" />
+                    <span>Play vs AI</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePlayLocal}
+                    className="landing-gaming-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/80 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#769656]/60 hover:bg-[var(--surface-elevated)]"
+                  >
+                    <Users className="h-4 w-4 text-[#769656] shrink-0" />
+                    <span className="truncate">Play with Local Friend</span>
+                  </button>
+                </div>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[var(--text-secondary)]">
@@ -474,19 +530,47 @@ export default function Home() {
               ) : null}
             </div>
 
-            <div className="landing-board-stage landing-enter landing-delay-2 relative mx-auto w-full max-w-[440px]">
+            <div
+              className="landing-board-stage landing-enter landing-delay-2 relative mx-auto w-full max-w-[440px]"
+              onMouseMove={handleStageMouseMove}
+              onMouseLeave={() => setBoardTilt({ x: 0, y: 0 })}
+            >
               <div className="landing-board-orbit" aria-hidden="true" />
-              <div className="landing-board-float relative z-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-[0_28px_90px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-4">
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
+              <div
+                style={{
+                  transform: `rotateX(${boardTilt.x}deg) rotateY(${boardTilt.y}deg)`,
+                  transition: 'transform 180ms ease-out',
+                }}
+                className="landing-board-float relative z-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 p-3 shadow-[0_28px_90px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-4"
+              >
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-1.5">
                     <span className="landing-live-dot h-2 w-2 rounded-full bg-[#46a758]" />
                     <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                      Board preview
+                      Live preview
                     </span>
                   </div>
-                  <span className="font-mono-tabular rounded-md border border-[var(--border-subtle)] bg-[var(--background)] px-2 py-1 text-[10px] text-[var(--text-secondary)]">
-                    3 + 2 BLITZ
-                  </span>
+
+                  <div className="flex items-center gap-1">
+                    {HERO_SHOWCASES.map((item, idx) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setShowcaseIndex(idx);
+                          setShowcaseStep(2);
+                          setAutoPlayHero(true);
+                        }}
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                          showcaseIndex === idx
+                            ? 'bg-[#F5A524] text-[#161512]'
+                            : 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div
@@ -494,28 +578,44 @@ export default function Home() {
                   aria-label="Decorative chessboard showing a tense opening position"
                   className="landing-chessboard grid aspect-square grid-cols-8 overflow-hidden rounded-lg border border-black/25"
                 >
-                  {HERO_POSITION.flatMap((rank, row) =>
-                    [...rank].map((piece, column) => {
-                      const darkSquare = (row + column) % 2 === 0;
-                      const isWhitePiece = row >= 4;
-                      const isMoveSquare = (row === 3 && column === 4) || (row === 4 && column === 4);
+                  {heroBoardState.board.flatMap((rankArr, row) =>
+                    rankArr.map((squarePiece, column) => {
+                      const fileChar = 'abcdefgh'[column];
+                      const rankChar = String(8 - row);
+                      const coord = `${fileChar}${rankChar}`;
+                      const darkSquare = (row + column) % 2 === 1;
+                      const isMoveSquare =
+                        coord === heroBoardState.lastFrom || coord === heroBoardState.lastTo;
+                      const isBurst = burstSquare === coord;
+                      const glyph = squarePiece
+                        ? PIECE_GLYPHS[squarePiece.color]?.[squarePiece.type]
+                        : null;
+
                       return (
-                        <div
-                          key={`${row}-${column}`}
-                          className={`relative flex aspect-square items-center justify-center ${
+                        <button
+                          key={coord}
+                          type="button"
+                          onClick={() => handleHeroSquareTap(coord)}
+                          aria-label={`Square ${coord}`}
+                          className={`landing-hero-square relative flex aspect-square items-center justify-center ${
                             darkSquare ? 'bg-[var(--board-dark)]' : 'bg-[var(--board-light)]'
-                          } ${isMoveSquare ? 'landing-move-square' : ''}`}
+                          } ${isMoveSquare ? 'landing-move-square' : ''} ${
+                            isBurst ? 'landing-square-burst' : ''
+                          }`}
                         >
-                          {piece !== '.' ? (
+                          {glyph ? (
                             <span
+                              key={`${coord}-${glyph}-${heroBoardState.ply}`}
                               className={`landing-chess-piece select-none ${
-                                isWhitePiece ? 'landing-piece-light' : 'landing-piece-dark'
-                              }`}
+                                squarePiece.color === 'w'
+                                  ? 'landing-piece-light'
+                                  : 'landing-piece-dark'
+                              } ${coord === heroBoardState.lastTo ? 'landing-piece-pop' : ''}`}
                             >
-                              {piece}
+                              {glyph}
                             </span>
                           ) : null}
-                        </div>
+                        </button>
                       );
                     })
                   )}
@@ -528,9 +628,13 @@ export default function Home() {
                     </div>
                     <p className="text-[11px] font-semibold text-[var(--text-primary)]">White</p>
                   </div>
-                  <span className="font-mono-tabular rounded-md bg-[var(--background)] px-2 py-1 text-[10px] font-bold text-[var(--text-secondary)]">
-                    SAMPLE GAME
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAutoPlayHero((v) => !v)}
+                    className="font-mono-tabular rounded-md border border-[var(--border-subtle)] bg-[var(--background)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-secondary)] hover:text-[#F5A524]"
+                  >
+                    {activeShowcase.badge} &bull; {autoPlayHero ? 'LIVE' : 'TAP TO STEP'}
+                  </button>
                   <div className="flex items-center gap-2 text-right">
                     <p className="text-[11px] font-semibold text-[var(--text-primary)]">Black</p>
                     <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-elevated)] text-sm">
@@ -540,15 +644,15 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="landing-float-card landing-float-card-top absolute -left-2 top-14 z-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 px-3 py-2 shadow-xl sm:-left-8">
+              <div className="landing-float-card landing-float-card-top absolute left-1 top-14 z-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xl sm:-left-6">
                 <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                  Opening move
+                  {activeShowcase.label} opening
                 </p>
-                <p className="mt-0.5 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-                  1. e4 e5
+                <p className="font-mono-tabular mt-0.5 flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                  {heroBoardState.notation}
                 </p>
               </div>
-              <div className="landing-float-card landing-float-card-bottom absolute -right-1 bottom-14 z-20 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 px-3 py-2 shadow-xl sm:-right-6">
+              <div className="landing-float-card landing-float-card-bottom absolute right-1 bottom-14 z-20 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)]/95 px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xl sm:-right-5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F5A524]/15 text-[#F5A524]">
                   <Trophy className="h-4 w-4" />
                 </div>
@@ -585,197 +689,21 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            <div className="space-y-5 lg:col-span-2">
-              <div id="matchmaking" className="landing-enter landing-delay-1 landing-card">
-                <MatchmakingPanel
-                  onJoinQueue={(tc, rated) => launchWithIntro('online', () => handleJoinQueue(tc, rated))}
-                  onCancelQueue={handleCancelQueue}
-                />
-              </div>
-
-              <div className="landing-enter landing-delay-2 landing-card">
-                <LiveGames
-                  games={liveGames}
-                  loading={liveLoading}
-                  error={liveError}
-                  onRefresh={fetchLiveGames}
-                />
-              </div>
+          <div className="space-y-5">
+            <div id="matchmaking" className="landing-enter landing-delay-1 landing-card">
+              <MatchmakingPanel
+                onJoinQueue={(tc, rated) => launchWithIntro('online', () => handleJoinQueue(tc, rated))}
+                onCancelQueue={handleCancelQueue}
+              />
             </div>
 
-            <div className="space-y-5">
-              <div className="landing-enter landing-delay-1 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                      2 Players (No AI)
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Pass &amp; Play on one device with optional clocks — no AI or engine analysis.
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#769656]/20 text-[#769656]">
-                    <Users className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePlayLocal}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#769656]/60 hover:bg-[var(--surface-elevated)]"
-                >
-                  Play with Local Friend
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="landing-enter landing-delay-1 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                      Train with Stockfish
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Find your level, sharpen your tactics, and review every game.
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5A524]/15 text-[#F5A524]">
-                    <Bot className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePlayAi}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#F5A524] py-2.5 text-sm font-semibold text-[#161512] transition-all hover:-translate-y-0.5 hover:bg-[#ffb43b]"
-                >
-                  Choose your opponent
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="landing-enter landing-delay-1 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                      Learn with AI Coach
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Guided interactive lessons and live chess Q&amp;A for beginners and improvers.
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5A524]/15 text-[#F5A524]">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <Link
-                  to="/learn"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[#F5A524]/40 bg-[#F5A524]/10 py-2.5 text-sm font-semibold text-[#F5A524] transition-all hover:-translate-y-0.5 hover:bg-[#F5A524]/20"
-                >
-                  Open AI Chess Academy
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div id="challenge-friend" className="landing-enter landing-delay-2 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                      Challenge a Friend
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      Generate a private invite link with your preferred time control and colour.
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#769656]/20 text-[#769656]">
-                    <Swords className="h-5 w-5" />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleChallengeFriend}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)] py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[#F5A524]/50 hover:bg-[var(--surface-elevated)]"
-                >
-                  Open Friend Challenge
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="landing-enter landing-delay-3 landing-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <History className="h-4 w-4 text-[#F5A524]" />
-                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                      Recent Performance
-                    </h3>
-                  </div>
-                  {isAuthenticated && user?.username ? (
-                    <Link
-                      to={`/u/${user.username}`}
-                      className="text-xs font-medium text-[#F5A524] hover:underline"
-                    >
-                      View all
-                    </Link>
-                  ) : null}
-                </div>
-
-                {!isAuthenticated ? (
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Sign in to view your recent matches and accuracy trends.
-                  </p>
-                ) : recentLoading ? (
-                  <div className="py-6">
-                    <Loader size="sm" label="Loading recent games..." />
-                  </div>
-                ) : recentGames.length === 0 ? (
-                  <EmptyState
-                    icon={History}
-                    title="No completed games"
-                    description="Your recent match results will appear here once you complete a game."
-                    className="p-5"
-                  />
-                ) : (
-                  <div className="divide-y divide-[var(--border-subtle)]">
-                    {recentGames.map((g) => {
-                      const id = g.id || g._id || g.gameId;
-                      const opponent = g.opponent?.username || g.opponentName || 'Opponent';
-                      const outcome = g.userOutcome || g.result?.outcome || g.status;
-                      return (
-                        <div key={id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-[var(--text-primary)]">vs {opponent}</p>
-                            <p className="text-[var(--text-muted)]">
-                              {formatTimeControl(g.timeControl)} &bull; {formatRelativeDate(g.createdAt)}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`rounded px-2 py-0.5 font-semibold uppercase ${
-                                outcome === 'win'
-                                  ? 'bg-[#46a758]/15 text-[#46a758]'
-                                  : outcome === 'loss'
-                                    ? 'bg-[#E5484D]/15 text-[#E5484D]'
-                                    : 'bg-[var(--surface-hover-subtle)] text-[var(--text-secondary)]'
-                              }`}
-                            >
-                              {outcome || 'Done'}
-                            </span>
-                            <Link
-                              to={`/review/${id}`}
-                              className="rounded border border-[var(--border-subtle)] px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                            >
-                              Review
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+            <div className="landing-enter landing-delay-2 landing-card">
+              <LiveGames
+                games={liveGames}
+                loading={liveLoading}
+                error={liveError}
+                onRefresh={fetchLiveGames}
+              />
             </div>
           </div>
         </section>

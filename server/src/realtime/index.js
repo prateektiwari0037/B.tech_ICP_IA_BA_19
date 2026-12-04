@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
+import { resolveCorsOrigin } from '../app.js';
 import { defaultSocketRateLimiter } from '../middleware/socketRateLimiter.js';
 import { markPlayerDisconnected } from '../services/game.service.js';
 import { defaultMatchmakingService } from '../services/matchmaking.service.js';
@@ -33,7 +34,7 @@ export function initSocketServer(
 ) {
   const io = new Server(httpServer, {
     cors: {
-      origin: clientUrl,
+      origin: resolveCorsOrigin(clientUrl),
       credentials: true,
     },
   });

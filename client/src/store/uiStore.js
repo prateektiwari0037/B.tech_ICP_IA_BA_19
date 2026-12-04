@@ -13,6 +13,10 @@ const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
   document.documentElement.classList.remove('dark', 'light');
   document.documentElement.classList.add(theme);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', theme === 'light' ? '#f5f3ee' : '#161512');
+  }
 };
 
 const initialTheme = getInitialTheme();

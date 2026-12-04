@@ -4,28 +4,41 @@ import { GAME_RESULTS, GAME_STATUSES, Game } from '../models/Game.js';
 import { RatingHistory } from '../models/RatingHistory.js';
 import { User } from '../models/User.js';
 
+export function resolveRatingCategory(timeControl) {
+  const raw = String(timeControl?.category || '').toLowerCase();
+  if (raw === 'bullet' || raw === 'blitz' || raw === 'rapid') return raw;
+  const baseMs = Number(timeControl?.baseMs);
+  if (Number.isFinite(baseMs) && baseMs > 0) {
+    if (baseMs < 180_000) return 'bullet';
+    if (baseMs >= 600_000) return 'rapid';
+  }
+  return 'blitz';
+}
+
 /**
  * Compute symmetric Elo changes matching PS-02 Section 12 formulas.
  *   expected(A) = 1 / (1 + 10 ^ ((Rb - Ra) / 400))
  *   newRating(A) = round(Ra + K * (score - expected(A)))
  */
 export function computeEloUpdate({ ratingW, ratingB, result, k = env.eloK }) {
+  const safeRatingW = Number.isFinite(Number(ratingW)) ? Number(ratingW) : 1200;
+  const safeRatingB = Number.isFinite(Number(ratingB)) ? Number(ratingB) : 1200;
   const scoreW =
     result === GAME_RESULTS.WHITE_WIN ? 1 : result === GAME_RESULTS.BLACK_WIN ? 0 : 0.5;
   const scoreB = 1 - scoreW;
 
-  const expectedW = 1 / (1 + 10 ** ((ratingB - ratingW) / 400));
+  const expectedW = 1 / (1 + 10 ** ((safeRatingB - safeRatingW) / 400));
   const expectedB = 1 - expectedW;
 
-  const newRatingW = Math.round(ratingW + k * (scoreW - expectedW));
-  const newRatingB = Math.round(ratingB + k * (scoreB - expectedB));
+  const newRatingW = Math.max(100, Math.round(safeRatingW + k * (scoreW - expectedW)));
+  const newRatingB = Math.max(100, Math.round(safeRatingB + k * (scoreB - expectedB)));
 
   return {
-    ratingBefore: { w: ratingW, b: ratingB },
+    ratingBefore: { w: safeRatingW, b: safeRatingB },
     ratingAfter: { w: newRatingW, b: newRatingB },
     ratingDelta: {
-      w: newRatingW - ratingW,
-      b: newRatingB - ratingB,
+      w: newRatingW - safeRatingW,
+      b: newRatingB - safeRatingB,
     },
   };
 }
@@ -81,7 +94,7 @@ export async function finalizeGameWithRatings({
     }
 
     const isHumanVsHuman = existing.white !== 'AI' && existing.black !== 'AI';
-    const category = existing.timeControl?.category || 'blitz';
+    const category = resolveRatingCategory(existing.timeControl);
     let ratingBefore = { w: null, b: null };
     let ratingDelta = { w: null, b: null };
     let whiteUser = null;

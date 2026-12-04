@@ -22,7 +22,7 @@ export default function TimeControlCard({
       type="button"
       disabled={disabled}
       onClick={() => onSelect(timeControl)}
-      className={`group flex flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+      className={`group flex min-h-[84px] flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] ${
         isSelected
           ? 'border-[#F5A524] bg-[#F5A524]/10'
           : 'border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[#F5A524]/50 hover:bg-[var(--surface-elevated)]'

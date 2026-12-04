@@ -20,7 +20,7 @@ import { useAuthStore } from '../store/authStore';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
 import { getLastMoveSquares, validateLocalMove } from '../utils/chessHelpers';
-import { formatTimeControl } from '../utils/formatters';
+import { formatTimeControl, getRatingCategory } from '../utils/formatters';
 import { playChessSound } from '../utils/sound';
 
 export default function Game() {
@@ -150,13 +150,10 @@ export default function Game() {
         setShowResultModal(true);
         playChessSound('gameEnd', soundEnabled);
 
-        if (playerColor && payload?.newRatings?.[playerColor]) {
-          const tcCategory = String(timeControl || '').includes('1+0')
-            ? 'bullet'
-            : String(timeControl || '').includes('10+0')
-              ? 'rapid'
-              : 'blitz';
-          updateRatings({ [tcCategory]: payload.newRatings[playerColor] });
+        const nextRatings = payload?.newRatings || payload?.ratingAfter;
+        if (playerColor && nextRatings?.[playerColor] !== undefined && nextRatings?.[playerColor] !== null) {
+          const tcCategory = payload?.category || getRatingCategory(timeControl);
+          updateRatings({ [tcCategory]: nextRatings[playerColor] });
         }
       },
       [SOCKET_EVENTS.OPPONENT_STATUS]: (payload) => {

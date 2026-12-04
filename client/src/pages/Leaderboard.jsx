@@ -6,6 +6,7 @@ import ErrorState from '../components/common/ErrorState';
 import Loader from '../components/common/Loader';
 import AppLayout from '../components/layout/AppLayout';
 import { profileApi } from '../services/profile.api';
+import { useAuthStore } from '../store/authStore';
 import { getInitials } from '../utils/formatters';
 
 const CATEGORIES = [
@@ -15,6 +16,7 @@ const CATEGORIES = [
 ];
 
 export default function Leaderboard() {
+  const currentUser = useAuthStore((s) => s.user);
   const [category, setCategory] = useState('blitz');
   const [page, setPage] = useState(1);
   const [players, setPlayers] = useState([]);
@@ -98,19 +100,38 @@ export default function Leaderboard() {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] text-xs uppercase text-[var(--text-muted)]">
-                      <th className="w-20 py-3 pr-3">Rank</th>
+                      <th className="w-16 sm:w-20 py-3 pr-3">Rank</th>
                       <th className="py-3 pr-3">Player</th>
                       <th className="py-3 pr-3 text-right">Rating</th>
+                      <th className="py-3 pr-3 text-right hidden md:table-cell">W / L / D</th>
                       <th className="py-3 text-right hidden sm:table-cell">Games</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/8">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {players.map((entry, idx) => {
                       const rank = entry.rank ?? (page - 1) * limit + idx + 1;
                       const rating =
                         entry.rating ?? entry.ratings?.[category] ?? entry[`${category}Rating`];
+                      const catStats = entry.categoryStats || entry.stats?.[category];
+                      const gamesCount =
+                        entry.gamesPlayed ??
+                        entry.totalGames ??
+                        (catStats
+                          ? Number(catStats.wins || 0) +
+                            Number(catStats.losses || 0) +
+                            Number(catStats.draws || 0)
+                          : null);
+                      const isCurrentUser =
+                        currentUser?.username &&
+                        currentUser.username.toLowerCase() === String(entry.username || '').toLowerCase();
+
                       return (
-                        <tr key={entry.id || entry._id || entry.username} className="hover:bg-white/[0.02]">
+                        <tr
+                          key={entry.id || entry._id || entry.username}
+                          className={`hover:bg-[var(--surface-hover-subtle)] ${
+                            isCurrentUser ? 'bg-[#F5A524]/10' : ''
+                          }`}
+                        >
                           <td className="font-mono-tabular py-3 pr-3 font-bold text-[#F5A524]">
                             #{rank}
                           </td>
@@ -131,13 +152,23 @@ export default function Leaderboard() {
                                 </span>
                               )}
                               <span>{entry.username}</span>
+                              {isCurrentUser ? (
+                                <span className="rounded bg-[#F5A524]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#F5A524]">
+                                  You
+                                </span>
+                              ) : null}
                             </Link>
                           </td>
                           <td className="font-mono-tabular py-3 pr-3 text-right font-bold text-[var(--text-primary)]">
                             {rating ?? '—'}
                           </td>
+                          <td className="font-mono-tabular py-3 pr-3 text-right text-xs text-[var(--text-secondary)] hidden md:table-cell">
+                            {catStats
+                              ? `${catStats.wins ?? 0} / ${catStats.losses ?? 0} / ${catStats.draws ?? 0}`
+                              : '—'}
+                          </td>
                           <td className="font-mono-tabular py-3 text-right text-[var(--text-secondary)] hidden sm:table-cell">
-                            {entry.gamesPlayed ?? entry.totalGames ?? '—'}
+                            {gamesCount ?? '—'}
                           </td>
                         </tr>
                       );

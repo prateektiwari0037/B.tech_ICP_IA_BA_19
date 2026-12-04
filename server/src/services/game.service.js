@@ -47,6 +47,20 @@ function formatGameOverPayload(game, serverTs = new Date()) {
           ? 'draw'
           : null;
 
+  const hasRatings =
+    Boolean(game.rated) &&
+    game.ratingBefore?.w !== null &&
+    game.ratingBefore?.w !== undefined &&
+    game.ratingDelta?.w !== null &&
+    game.ratingDelta?.w !== undefined;
+
+  const newRatings = hasRatings
+    ? {
+        white: Number(game.ratingBefore.w) + Number(game.ratingDelta.w),
+        black: Number(game.ratingBefore.b) + Number(game.ratingDelta.b),
+      }
+    : null;
+
   return {
     gameId: String(game._id),
     result: game.result ?? null,
@@ -55,10 +69,17 @@ function formatGameOverPayload(game, serverTs = new Date()) {
     winner,
     score: game.result ?? null,
     status: game.status,
-    ratingDelta: game.ratingDelta ?? null,
-    ratingChanges: game.ratingDelta
-      ? { white: game.ratingDelta.w, black: game.ratingDelta.b }
+    category: game.timeControl?.category || 'blitz',
+    ratingBefore: hasRatings
+      ? { white: game.ratingBefore.w, black: game.ratingBefore.b }
       : null,
+    ratingAfter: newRatings,
+    newRatings,
+    ratingDelta: game.ratingDelta ?? null,
+    ratingChanges:
+      game.ratingDelta && game.ratingDelta.w !== null && game.ratingDelta.w !== undefined
+        ? { white: game.ratingDelta.w, black: game.ratingDelta.b }
+        : null,
     clocks: {
       w: game.clocks?.wMs ?? 0,
       b: game.clocks?.bMs ?? 0,
@@ -668,6 +689,8 @@ export async function claimDisconnectWin(
     now = new Date(),
     disconnectClaimMs = env.disconnectClaimMs,
     GameModel = Game,
+    UserModel,
+    RatingHistoryModel,
     finalizeFn = finalizeGameWithRatings,
   } = {}
 ) {
@@ -708,6 +731,9 @@ export async function claimDisconnectWin(
       result,
       endReason: END_REASONS.RESIGN,
       endedAt: serverNow,
+      GameModel,
+      ...(UserModel ? { UserModel } : {}),
+      ...(RatingHistoryModel ? { RatingHistoryModel } : {}),
     });
 
     if (!outcome.finalized) {

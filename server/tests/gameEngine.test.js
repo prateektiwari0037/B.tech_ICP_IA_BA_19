@@ -277,6 +277,12 @@ describe('Central Game Engine, Move Validation, Game-End & Elo', () => {
       RatingHistoryModel: models.RatingHistory,
     });
     expect(over.ratingDelta).toEqual({ w: 19, b: -19 });
+    expect(over.ratingChanges).toEqual({ white: 19, black: -19 });
+    expect(over.newRatings).toEqual({ white: 1219, black: 1241 });
+    expect(over.category).toBe('blitz');
+
+    const floorElo = computeEloUpdate({ ratingW: 105, ratingB: 1800, result: '0-1', k: 32 });
+    expect(floorElo.ratingAfter.w).toBeGreaterThanOrEqual(100);
 
     const updatedW = await models.User.findById(white._id).lean();
     const updatedB = await models.User.findById(black._id).lean();

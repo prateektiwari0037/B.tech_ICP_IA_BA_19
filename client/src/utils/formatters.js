@@ -24,6 +24,13 @@ export function formatTimeControl(tc) {
   if (typeof tc === 'string') return tc;
   if (typeof tc === 'object') {
     if (tc.label) return tc.label;
+    if (tc.baseMs !== undefined) {
+      const base = Number(tc.baseMs) || 0;
+      if (base <= 0) return 'Untimed';
+      const mins = Math.round(base / 60000);
+      const incSecs = Math.round((Number(tc.incMs) || 0) / 1000);
+      return `${mins}+${incSecs}`;
+    }
     if (tc.initialSeconds !== undefined) {
       const mins = Math.round(tc.initialSeconds / 60);
       return `${mins}+${tc.incrementSeconds || 0}`;
@@ -65,9 +72,19 @@ export function formatEvalScore(cp, mate) {
   return `${sign}${roundedTenths.toFixed(1)}`;
 }
 
-export function getRatingCategory(tcString) {
-  if (!tcString) return 'blitz';
-  const normalized = String(tcString).toLowerCase();
+export function getRatingCategory(tc) {
+  if (!tc) return 'blitz';
+  if (typeof tc === 'object') {
+    const cat = String(tc.category || '').toLowerCase();
+    if (cat === 'bullet' || cat === 'blitz' || cat === 'rapid') return cat;
+    const baseMs = Number(tc.baseMs);
+    if (Number.isFinite(baseMs) && baseMs > 0) {
+      if (baseMs < 180000) return 'bullet';
+      if (baseMs >= 600000) return 'rapid';
+      return 'blitz';
+    }
+  }
+  const normalized = String(tc).toLowerCase();
   if (normalized.includes('1+0') || normalized.includes('bullet')) return 'bullet';
   if (normalized.includes('10+0') || normalized.includes('15+10') || normalized.includes('rapid')) {
     return 'rapid';
